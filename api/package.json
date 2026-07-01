@@ -1,0 +1,16 @@
+{
+  "name": "ai-interior-static-webapp-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure Static Web Apps API proxy for FastAPI renderer",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "start": "func start"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.6.0"
+  }
+}

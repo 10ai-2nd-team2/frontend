@@ -1,0 +1,342 @@
+import { useEffect, useMemo, useState } from "react";
+
+const T = {
+  bed: "\uce68\ub300",
+  sofaTable: "\uc18c\ud30c \ud14c\uc774\ube14",
+  sofa: "\uc18c\ud30c",
+  vanity: "\ud654\uc7a5\ub300",
+  resultUrlMissing: "\uc11c\ubc84 \uc751\ub2f5\uc5d0 \uacb0\uacfc \uc774\ubbf8\uc9c0 \uc8fc\uc18c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.",
+  selectFurniture: "\ucd5c\uc18c 1\uac1c \uc774\uc0c1\uc758 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
+  invalidWidth: "\ubc29 \uac00\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
+  invalidDepth: "\ubc29 \uc138\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
+  uploadRoom: "\ube48\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud574 \uc8fc\uc138\uc694.",
+  processing: "\uc11c\ubc84\uc5d0\uc11c \uac00\uad6c \ubc30\uce58\uc640 \ud569\uc131\uc744 \uc9c4\ud589 \uc911\uc785\ub2c8\ub2e4. \uc7a0\uc2dc\ub9cc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694.",
+  done: "\ud569\uc131\uc774 \uc644\ub8cc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+  failed: "\ud569\uc131 \uc2e4\ud328",
+  serverError: "\uc11c\ubc84 \uc624\ub958",
+  title: "\ube48\ubc29 \uc0ac\uc9c4\uc73c\ub85c \uac00\uad6c \uc790\ub3d9 \ubc30\uce58\ud558\uae30",
+  hero: "\ube48\ubc29 \uc0ac\uc9c4\uacfc \uc2e4\uc81c \ubc29 \ud06c\uae30\ub97c \uc785\ub825\ud558\uace0, \uc0c9\uc0c1 \ud14c\ub9c8\uc640 \uc6d0\ud558\ub294 \uac00\uad6c\ub97c \uc120\ud0dd\ud558\uba74 AI\uac00 \ub370\uc774\ud130\ubca0\uc774\uc2a4\uc758 \uac00\uad6c \uc815\ubcf4\ub97c \ubc14\ud0d5\uc73c\ub85c \uc790\ub3d9 \ubc30\uce58 \uc774\ubbf8\uc9c0\ub97c \uc0dd\uc131\ud569\ub2c8\ub2e4.",
+  inputInfo: "\uc785\ub825 \uc815\ubcf4",
+  inputHelp: "\ubc29 \uc0ac\uc9c4, \uc2e4\uc81c \ud06c\uae30, \uc0c9\uc0c1 \ud14c\ub9c8, \ubc30\uce58\ud560 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
+  roomPhoto: "\ube48\ubc29 \uc0ac\uc9c4",
+  roomWidth: "\ubc29 \uac00\ub85c \uae38\uc774(m)",
+  roomDepth: "\ubc29 \uc138\ub85c \uae38\uc774(m)",
+  theme: "\uc0c9\uc0c1 \ud14c\ub9c8",
+  white: "\ud654\uc774\ud2b8",
+  black: "\ube14\ub799",
+  furnitureSelect: "\ubc30\uce58\ud560 \uac00\uad6c \uc120\ud0dd",
+  selectedPrefix: "\ud604\uc7ac",
+  selectedSuffix: "\uac1c \uac00\uad6c\uac00 \uc120\ud0dd\ub418\uc5b4 \uc788\uc2b5\ub2c8\ub2e4.",
+  use: "\uc0ac\uc6a9",
+  exclude: "\uc81c\uc678",
+  submit: "\ud569\uc131\ud558\uae30",
+  submitting: "\ud569\uc131 \uc911...",
+  previewTitle: "\ube48\ubc29 \uc0ac\uc9c4",
+  previewEmpty: "\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud558\uba74 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
+  resultTitle: "\ud569\uc131 \uacb0\uacfc",
+  resultEmpty: "\ud569\uc131 \uacb0\uacfc\uac00 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
+  download: "\uacb0\uacfc \uc774\ubbf8\uc9c0 \ub2e4\uc6b4\ub85c\ub4dc",
+  previewAlt: "\uc5c5\ub85c\ub4dc\ud55c \ube48\ubc29 \ubbf8\ub9ac\ubcf4\uae30",
+  resultAlt: "AI \uac00\uad6c \ud569\uc131 \uacb0\uacfc",
+};
+
+const FURNITURE_OPTIONS = [
+  { key: "bed", label: T.bed, description: "bed" },
+  { key: "sofa_table", label: T.sofaTable, description: "sofa table" },
+  { key: "sofa", label: T.sofa, description: "sofa" },
+  { key: "vanity", label: T.vanity, description: "vanity" },
+];
+
+const INITIAL_SELECTIONS = {
+  bed: true,
+  sofa_table: true,
+  sofa: true,
+  vanity: true,
+};
+
+function parseResult(responseJson) {
+  if (responseJson.result_image_url) return responseJson.result_image_url;
+  if (responseJson.image_url) return responseJson.image_url;
+
+  if (responseJson.result_base64) {
+    if (responseJson.result_base64.startsWith("data:image")) {
+      return responseJson.result_base64;
+    }
+
+    return `data:image/png;base64,${responseJson.result_base64}`;
+  }
+
+  throw new Error(T.resultUrlMissing);
+}
+
+function buildRequestPayload({ roomWidthM, roomDepthM, theme, selections }) {
+  const furnitureTypes = Object.entries(selections)
+    .filter(([, enabled]) => enabled)
+    .map(([key]) => key);
+
+  if (furnitureTypes.length === 0) {
+    throw new Error(T.selectFurniture);
+  }
+
+  const width = Number(roomWidthM);
+  const depth = Number(roomDepthM);
+
+  if (!Number.isFinite(width) || width <= 0) {
+    throw new Error(T.invalidWidth);
+  }
+
+  if (!Number.isFinite(depth) || depth <= 0) {
+    throw new Error(T.invalidDepth);
+  }
+
+  return {
+    room_width_m: width,
+    room_depth_m: depth,
+    theme,
+    furniture_types: furnitureTypes,
+  };
+}
+
+export default function App() {
+  const [roomImage, setRoomImage] = useState(null);
+  const [roomWidthM, setRoomWidthM] = useState("");
+  const [roomDepthM, setRoomDepthM] = useState("");
+  const [theme, setTheme] = useState("white");
+  const [selections, setSelections] = useState(INITIAL_SELECTIONS);
+  const [status, setStatus] = useState({ message: "", type: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resultImageUrl, setResultImageUrl] = useState("");
+
+  const previewUrl = useMemo(() => {
+    if (!roomImage) return "";
+    return URL.createObjectURL(roomImage);
+  }, [roomImage]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const selectedFurnitureCount = Object.values(selections).filter(Boolean).length;
+
+  function updateFurnitureSelection(key, value) {
+    setSelections((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setResultImageUrl("");
+
+    if (!roomImage) {
+      setStatus({ message: T.uploadRoom, type: "error" });
+      return;
+    }
+
+    let requestJson;
+
+    try {
+      requestJson = buildRequestPayload({
+        roomWidthM,
+        roomDepthM,
+        theme,
+        selections,
+      });
+    } catch (error) {
+      setStatus({ message: error.message, type: "error" });
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("room_image", roomImage);
+    formData.append("request", JSON.stringify(requestJson));
+
+    setIsSubmitting(true);
+    setStatus({ message: T.processing, type: "" });
+
+    try {
+      const response = await fetch("/api/render", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`${T.serverError} ${response.status}: ${message}`);
+      }
+
+      const responseJson = await response.json();
+      const resultSrc = parseResult(responseJson);
+
+      setResultImageUrl(resultSrc);
+      setStatus({ message: T.done, type: "success" });
+    } catch (error) {
+      console.error(error);
+      setStatus({ message: `${T.failed}: ${error.message}`, type: "error" });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="page">
+      <section className="hero">
+        <div>
+          <p className="eyebrow">AI Interior Composer</p>
+          <h1>{T.title}</h1>
+        </div>
+      </section>
+
+      <section className="layout">
+        <form className="card form-card" onSubmit={handleSubmit}>
+          <div className="section-title">
+            <h2>{T.inputInfo}</h2>
+            <p>{T.inputHelp}</p>
+          </div>
+
+          <label className="field">
+            <span>{T.roomPhoto}</span>
+            <input
+              type="file"
+              accept="image/*"
+              required
+              onChange={(event) => {
+                setRoomImage(event.target.files?.[0] || null);
+                setResultImageUrl("");
+              }}
+            />
+          </label>
+
+          <div className="grid-2">
+            <label className="field">
+              <span>{T.roomWidth}</span>
+              <input
+                type="number"
+                min="0.1"
+                step="0.01"
+                placeholder="예: 3.6"
+                value={roomWidthM}
+                onChange={(event) => setRoomWidthM(event.target.value)}
+                required
+              />
+            </label>
+
+            <label className="field">
+              <span>{T.roomDepth}</span>
+              <input
+                type="number"
+                min="0.1"
+                step="0.01"
+                placeholder="예: 4.2"
+                value={roomDepthM}
+                onChange={(event) => setRoomDepthM(event.target.value)}
+                required
+              />
+            </label>
+          </div>
+
+          <fieldset className="field-group">
+            <legend>{T.theme}</legend>
+            <div className="radio-row">
+              <label className="choice">
+                <input
+                  type="radio"
+                  name="theme"
+                  value="white"
+                  checked={theme === "white"}
+                  onChange={() => setTheme("white")}
+                />
+                <span>{T.white}</span>
+              </label>
+              <label className="choice">
+                <input
+                  type="radio"
+                  name="theme"
+                  value="black"
+                  checked={theme === "black"}
+                  onChange={() => setTheme("black")}
+                />
+                <span>{T.black}</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="field-group">
+            <legend>{T.furnitureSelect}</legend>
+            <p className="hint">
+              {T.selectedPrefix} {selectedFurnitureCount}
+              {T.selectedSuffix}
+            </p>
+
+            <div className="furniture-list">
+              {FURNITURE_OPTIONS.map((item) => (
+                <div className="furniture-item" key={item.key}>
+                  <div>
+                    <strong>{item.label}</strong>
+                    <small>{item.description}</small>
+                  </div>
+                  <div className="radio-row compact">
+                    <label>
+                      <input
+                        type="radio"
+                        name={item.key}
+                        checked={selections[item.key] === true}
+                        onChange={() => updateFurnitureSelection(item.key, true)}
+                      />
+                      {T.use}
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        name={item.key}
+                        checked={selections[item.key] === false}
+                        onChange={() => updateFurnitureSelection(item.key, false)}
+                      />
+                      {T.exclude}
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+
+          <button className="primary-button" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? T.submitting : T.submit}
+          </button>
+
+          <p className={`status ${status.type}`} role="status">
+            {status.message}
+          </p>
+        </form>
+
+        <aside className="card preview-card">
+          <div className="section-title">
+            <h2>{T.previewTitle}</h2>
+          </div>
+
+          <div className={`preview-box ${previewUrl ? "has-image" : ""}`}>
+            {previewUrl ? <img src={previewUrl} alt={T.previewAlt} /> : null}
+            <span>{T.previewEmpty}</span>
+          </div>
+
+          <div className="result-box">
+            <h3>{T.resultTitle}</h3>
+            <div className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""}`}>
+              {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
+              <span>{T.resultEmpty}</span>
+            </div>
+
+            {resultImageUrl ? (
+              <a className="download-link" href={resultImageUrl} download>
+                {T.download}
+              </a>
+            ) : null}
+          </div>
+        </aside>
+      </section>
+    </main>
+  );
+}
