@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 
 const T = {
   bed: "\uce68\ub300",
@@ -151,14 +151,14 @@ export default function App() {
     }
 
     const formData = new FormData();
-    formData.append("room_image", roomImage);
+    formData.append("image", roomImage);
     formData.append("request", JSON.stringify(requestJson));
 
     setIsSubmitting(true);
     setStatus({ message: T.processing, type: "" });
 
     try {
-      const response = await fetch("/api/render", {
+      const response = await fetch("/api/style-room", {
         method: "POST",
         body: formData,
       });
@@ -217,7 +217,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="예: 3.6"
+                placeholder="?? 3.6"
                 value={roomWidthM}
                 onChange={(event) => setRoomWidthM(event.target.value)}
                 required
@@ -230,7 +230,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="예: 4.2"
+                placeholder="?? 4.2"
                 value={roomDepthM}
                 onChange={(event) => setRoomDepthM(event.target.value)}
                 required
@@ -340,3 +340,4 @@ export default function App() {
     </main>
   );
 }
+

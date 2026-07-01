@@ -1,89 +1,74 @@
-const { app } = require("@azure/functions");
+﻿const { app } = require("@azure/functions");
 
-function jsonError(status, message) {
-  return {
-    status,
-    jsonBody: {
-      detail: message,
-    },
-  };
-}
+const API_TARGET_BASE_URL =
+  process.env.API_TARGET_BASE_URL || "http://20.214.186.172:8000";
 
-function normalizeBaseUrl(value) {
-  return String(value || "").replace(/\/+$/, "");
-}
-
-app.http("render", {
+app.http("styleRoom", {
   methods: ["POST"],
   authLevel: "anonymous",
-  route: "render",
+  route: "style-room",
   handler: async (request, context) => {
-    const apiBaseUrl = normalizeBaseUrl(process.env.API_TARGET_BASE_URL);
-
-    if (!apiBaseUrl) {
-      return jsonError(
-        500,
-        "API_TARGET_BASE_URL is not configured."
-      );
-    }
-
-    let incomingForm;
-
     try {
-      incomingForm = await request.formData();
-    } catch (error) {
-      context.error("multipart formData parse failed", error);
-      return jsonError(400, "Failed to parse multipart/form-data request.");
-    }
+      const incomingForm = await request.formData();
 
-    const roomImage = incomingForm.get("room_image");
-    const requestJson = incomingForm.get("request");
+      const image = incomingForm.get("image");
+      const roomW = incomingForm.get("room_w");
+      const roomD = incomingForm.get("room_d");
+      const theme = incomingForm.get("theme") || "white";
+      const furnitureTypes =
+        incomingForm.get("furniture_types") || "bed,sofa,table,vanity";
 
-    if (!roomImage) {
-      return jsonError(400, "room_image file is required.");
-    }
+      if (!image) {
+        return {
+          status: 400,
+          jsonBody: {
+            message: "image field is required",
+          },
+        };
+      }
 
-    if (!requestJson) {
-      return jsonError(400, "request JSON field is required.");
-    }
+      const outgoingForm = new FormData();
 
-    const outboundForm = new FormData();
-    outboundForm.append("room_image", roomImage, roomImage.name || "room.png");
-    outboundForm.append("request", requestJson);
+      outgoingForm.append("image", image);
+      outgoingForm.append("room_w", roomW);
+      outgoingForm.append("room_d", roomD);
+      outgoingForm.append("theme", theme);
+      outgoingForm.append("furniture_types", furnitureTypes);
 
-    let upstreamResponse;
+      const targetUrl = `${API_TARGET_BASE_URL}/style-room`;
 
-    try {
-      upstreamResponse = await fetch(`${apiBaseUrl}/render`, {
+      const response = await fetch(targetUrl, {
         method: "POST",
-        body: outboundForm,
+        body: outgoingForm,
       });
-    } catch (error) {
-      context.error("FastAPI proxy request failed", error);
-      return jsonError(
-        502,
-        `Failed to connect to FastAPI server: ${error.message}`
-      );
-    }
 
-    const contentType = upstreamResponse.headers.get("content-type") || "";
+      const contentType = response.headers.get("content-type") || "";
 
-    if (contentType.includes("application/json")) {
-      const body = await upstreamResponse.json();
+      if (contentType.includes("application/json")) {
+        const data = await response.json();
+
+        return {
+          status: response.status,
+          jsonBody: data,
+        };
+      }
+
+      const text = await response.text();
+
       return {
-        status: upstreamResponse.status,
-        jsonBody: body,
+        status: response.status,
+        body: text,
+      };
+    } catch (error) {
+      context.error(error);
+
+      return {
+        status: 500,
+        jsonBody: {
+          message: "style-room proxy failed",
+          error: String(error?.message || error),
+        },
       };
     }
-
-    const body = await upstreamResponse.text();
-
-    return {
-      status: upstreamResponse.status,
-      headers: {
-        "content-type": contentType || "text/plain; charset=utf-8",
-      },
-      body,
-    };
   },
 });
