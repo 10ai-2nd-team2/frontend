@@ -161,7 +161,7 @@ export default function App() {
     setStatus({ message: T.processing, type: "" });
 
     try {
-      const response = await fetch("http://20.214.186.172:8000/style-room", {
+      const response = await fetch("/api/style-room", {
         method: "POST",
         body: formData,
       });
@@ -188,8 +188,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow">?ˆì¦ˆ</p>
-          <h1>{T.title}</h1>
+          <p className="eyebrow">{"\ud648\uc988"}</p>
         </div>
       </section>
 
@@ -200,9 +199,11 @@ export default function App() {
             <p>{T.inputHelp}</p>
           </div>
 
-          <label className="field">
+          <div className="field">
             <span>{T.roomPhoto}</span>
             <input
+              id="room-image-upload"
+              className="file-input"
               type="file"
               accept="image/*"
               required
@@ -211,7 +212,13 @@ export default function App() {
                 setResultImageUrl("");
               }}
             />
-          </label>
+            <label className="upload-button" htmlFor="room-image-upload">
+              <span className="upload-icon">+</span>
+              <span>
+                {roomImage ? roomImage.name : "\ube48\ubc29 \uc0ac\uc9c4 \uc5c5\ub85c\ub4dc"}
+              </span>
+            </label>
+          </div>
 
           <div className="grid-2">
             <label className="field">
@@ -220,7 +227,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="?? 3.6"
+                placeholder="3.6"
                 value={roomWidthM}
                 onChange={(event) => setRoomWidthM(event.target.value)}
                 required
@@ -233,7 +240,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="?? 4.2"
+                placeholder="4.2"
                 value={roomDepthM}
                 onChange={(event) => setRoomDepthM(event.target.value)}
                 required
