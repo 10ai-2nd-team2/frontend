@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const T = {
   bed: "\uce68\ub300",
@@ -152,7 +152,10 @@ export default function App() {
 
     const formData = new FormData();
     formData.append("image", roomImage);
-    formData.append("request", JSON.stringify(requestJson));
+    formData.append("room_w", String(requestJson.room_width_m));
+    formData.append("room_d", String(requestJson.room_depth_m));
+    formData.append("theme", requestJson.theme);
+    formData.append("furniture_types", requestJson.furniture_types.join(","));
 
     setIsSubmitting(true);
     setStatus({ message: T.processing, type: "" });
@@ -185,7 +188,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow">AI Interior Composer</p>
+          <p className="eyebrow">홈즈</p>
           <h1>{T.title}</h1>
         </div>
       </section>
@@ -217,7 +220,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="?? 3.6"
+                placeholder="예: 3.6"
                 value={roomWidthM}
                 onChange={(event) => setRoomWidthM(event.target.value)}
                 required
@@ -230,7 +233,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="?? 4.2"
+                placeholder="예: 4.2"
                 value={roomDepthM}
                 onChange={(event) => setRoomDepthM(event.target.value)}
                 required
@@ -314,7 +317,7 @@ export default function App() {
 
         <aside className="card preview-card">
           <div className="section-title">
-            <h2>{T.previewTitle}</h2>
+            <h2 className="preview-title">{T.previewTitle}</h2>
           </div>
 
           <div className={`preview-box ${previewUrl ? "has-image" : ""}`}>
@@ -323,7 +326,7 @@ export default function App() {
           </div>
 
           <div className="result-box">
-            <h3>{T.resultTitle}</h3>
+            <h3 className="preview-title">{T.resultTitle}</h3>
             <div className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""}`}>
               {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
               <span>{T.resultEmpty}</span>
@@ -340,4 +343,3 @@ export default function App() {
     </main>
   );
 }
-
