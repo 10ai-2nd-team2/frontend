@@ -188,7 +188,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow">{"\ud648\uc988"}</p>
+          <p className="eyebrow">{"\ucc44\uc6cc\uc918, \ud648\uc988!"}</p>
         </div>
       </section>
 
