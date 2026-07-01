@@ -161,7 +161,7 @@ export default function App() {
     setStatus({ message: T.processing, type: "" });
 
     try {
-      const response = await fetch("http://gong-gan.koreacentral.cloudapp.azure.com/api/style-room", {
+      const response = await fetch("https://gong-gan.koreacentral.cloudapp.azure.com/api/style-room", {
         method: "POST",
         body: formData,
       });
