@@ -161,7 +161,7 @@ export default function App() {
     setStatus({ message: T.processing, type: "" });
 
     try {
-      const response = await fetch("/api/style-room", {
+      const response = await fetch("http://20.214.186.172:8000/style-room", {
         method: "POST",
         body: formData,
       });
@@ -188,7 +188,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow">홈즈</p>
+          <p className="eyebrow">?�즈</p>
           <h1>{T.title}</h1>
         </div>
       </section>
@@ -220,7 +220,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="예: 3.6"
+                placeholder="?? 3.6"
                 value={roomWidthM}
                 onChange={(event) => setRoomWidthM(event.target.value)}
                 required
@@ -233,7 +233,7 @@ export default function App() {
                 type="number"
                 min="0.1"
                 step="0.01"
-                placeholder="예: 4.2"
+                placeholder="?? 4.2"
                 value={roomDepthM}
                 onChange={(event) => setRoomDepthM(event.target.value)}
                 required
