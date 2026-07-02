@@ -22,6 +22,9 @@ const T = {
   roomWidth: "\ubc29 \uac00\ub85c \uae38\uc774(m)",
   roomDepth: "\ubc29 \uc138\ub85c \uae38\uc774(m)",
   theme: "\uc0c9\uc0c1 \ud14c\ub9c8",
+  brand: "\ube0c\ub79c\ub4dc",
+  hanssem: "\ud55c\uc0d8",
+  dongsuh: "\ub3d9\uc11c",
   white: "\ud654\uc774\ud2b8",
   black: "\ube14\ub799",
   furnitureSelect: "\ubc30\uce58\ud560 \uac00\uad6c \uc120\ud0dd",
@@ -192,7 +195,7 @@ function parseReason(responseData) {
   return "";
 }
 
-function buildRequestPayload({ roomWidthM, roomDepthM, theme, selections }) {
+function buildRequestPayload({ roomWidthM, roomDepthM, theme, brand, selections }) {
   const furnitureTypes = Object.entries(selections)
     .filter(([, enabled]) => enabled)
     .map(([key]) => key);
@@ -216,6 +219,7 @@ function buildRequestPayload({ roomWidthM, roomDepthM, theme, selections }) {
     room_width_m: width,
     room_depth_m: depth,
     theme,
+    brand,
     furniture_types: furnitureTypes,
   };
 }
@@ -225,6 +229,7 @@ export default function App() {
   const [roomWidthM, setRoomWidthM] = useState("");
   const [roomDepthM, setRoomDepthM] = useState("");
   const [theme, setTheme] = useState("white");
+  const [brand, setBrand] = useState("hanssem");
   const [selections, setSelections] = useState(INITIAL_SELECTIONS);
   const [status, setStatus] = useState({ message: "", type: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -268,6 +273,7 @@ export default function App() {
         roomWidthM,
         roomDepthM,
         theme,
+        brand,
         selections,
       });
     } catch (error) {
@@ -280,6 +286,7 @@ export default function App() {
     formData.append("room_w", String(requestJson.room_width_m));
     formData.append("room_d", String(requestJson.room_depth_m));
     formData.append("theme", requestJson.theme);
+    formData.append("brand", requestJson.brand);
     formData.append("furniture_types", requestJson.furniture_types.join(","));
 
     setIsSubmitting(true);
@@ -379,31 +386,59 @@ export default function App() {
             </label>
           </div>
 
-          <fieldset className="field-group">
-            <legend>{T.theme}</legend>
-            <div className="radio-row">
-              <label className="choice">
-                <input
-                  type="radio"
-                  name="theme"
-                  value="white"
-                  checked={theme === "white"}
-                  onChange={() => setTheme("white")}
-                />
-                <span>{T.white}</span>
-              </label>
-              <label className="choice">
-                <input
-                  type="radio"
-                  name="theme"
-                  value="black"
-                  checked={theme === "black"}
-                  onChange={() => setTheme("black")}
-                />
-                <span>{T.black}</span>
-              </label>
-            </div>
-          </fieldset>
+          <div className="grid-2 option-grid">
+            <fieldset className="field-group">
+              <legend>{T.theme}</legend>
+              <div className="radio-row">
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="theme"
+                    value="white"
+                    checked={theme === "white"}
+                    onChange={() => setTheme("white")}
+                  />
+                  <span>{T.white}</span>
+                </label>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="theme"
+                    value="black"
+                    checked={theme === "black"}
+                    onChange={() => setTheme("black")}
+                  />
+                  <span>{T.black}</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset className="field-group">
+              <legend>{T.brand}</legend>
+              <div className="radio-row">
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="brand"
+                    value="hanssem"
+                    checked={brand === "hanssem"}
+                    onChange={() => setBrand("hanssem")}
+                  />
+                  <span>{T.hanssem}</span>
+                </label>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="brand"
+                    value="dongsuh"
+                    checked={brand === "dongsuh"}
+                    onChange={() => setBrand("dongsuh")}
+                  />
+                  <span>{T.dongsuh}</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
 
           <fieldset className="field-group">
             <legend>{T.furnitureSelect}</legend>
