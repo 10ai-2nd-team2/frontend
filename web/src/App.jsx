@@ -54,17 +54,63 @@ const INITIAL_SELECTIONS = {
   vanity: true,
 };
 
-function parseResult(responseJson) {
-  if (responseJson.result_image_url) return responseJson.result_image_url;
-  if (responseJson.image_url) return responseJson.image_url;
+function normalizeImageSource(value) {
+  if (!value || typeof value !== "string") return "";
 
-  if (responseJson.result_base64) {
-    if (responseJson.result_base64.startsWith("data:image")) {
-      return responseJson.result_base64;
+  const cleaned = value.trim();
+
+  if (!cleaned) return "";
+  if (cleaned.startsWith("data:image")) return cleaned;
+  if (cleaned.startsWith("http://") || cleaned.startsWith("https://") || cleaned.startsWith("blob:")) return cleaned;
+
+  return `data:image/png;base64,${cleaned}`;
+}
+
+function findBase64Image(responseJson) {
+  if (!responseJson || typeof responseJson !== "object") return "";
+
+  const candidateKeys = [
+    "result_base64",
+    "image_base64",
+    "result_image_base64",
+    "rendered_image_base64",
+    "base64",
+    "image",
+    "result_image",
+    "result",
+    "output",
+    "data",
+  ];
+
+  for (const key of candidateKeys) {
+    const value = responseJson[key];
+
+    if (typeof value === "string") {
+      const src = normalizeImageSource(value);
+      if (src) return src;
     }
 
-    return `data:image/png;base64,${responseJson.result_base64}`;
+    if (value && typeof value === "object") {
+      const nested = findBase64Image(value);
+      if (nested) return nested;
+    }
   }
+
+  return "";
+}
+
+function parseResult(responseData) {
+  if (typeof responseData === "string") {
+    const src = normalizeImageSource(responseData);
+    if (src) return src;
+  }
+
+  if (responseData?.result_image_url) return responseData.result_image_url;
+  if (responseData?.image_url) return responseData.image_url;
+  if (responseData?.url) return responseData.url;
+
+  const base64Src = findBase64Image(responseData);
+  if (base64Src) return base64Src;
 
   throw new Error(T.resultUrlMissing);
 }
@@ -171,8 +217,11 @@ export default function App() {
         throw new Error(`${T.serverError} ${response.status}: ${message}`);
       }
 
-      const responseJson = await response.json();
-      const resultSrc = parseResult(responseJson);
+      const contentType = response.headers.get("content-type") || "";
+      const responseData = contentType.includes("application/json")
+        ? await response.json()
+        : await response.text();
+      const resultSrc = parseResult(responseData);
 
       setResultImageUrl(resultSrc);
       setStatus({ message: T.done, type: "success" });
