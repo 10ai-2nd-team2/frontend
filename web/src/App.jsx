@@ -468,7 +468,7 @@ export default function App() {
               <h3 className="preview-title">{T.resultTitle}</h3>
               {resultImageUrl ? (
                 <a className="download-button" href={resultImageUrl} download>
-                  {T.download}
+                  다운로드
                 </a>
               ) : null}
             </div>
