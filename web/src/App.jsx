@@ -142,12 +142,15 @@ function cleanReasonText(value) {
   if (!value || typeof value !== "string") return "";
 
   return value
-    .replace(/```[a-zA-Z]*\n?/g, "")
+    .replace(/```[a-zA-Z]*/g, "")
     .replace(/```/g, "")
-    .replace(/^---\s*/gm, "")
+    .replace(/^\s*---\s*$/gm, "")
+    .replace(/\*\*/g, "")
+    .replace(/`([^`]+)`/g, "$1")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
+
 function parseResponseData(rawData) {
   if (typeof rawData !== "string") return rawData;
 
