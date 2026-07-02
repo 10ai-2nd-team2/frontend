@@ -54,27 +54,52 @@ const INITIAL_SELECTIONS = {
   vanity: true,
 };
 
-function normalizeImageSource(value) {
-  if (!value || typeof value !== "string") return "";
+function looksLikeBase64Image(value) {
+  if (!value || typeof value !== "string") return false;
 
   const cleaned = value.trim();
 
-  if (!cleaned) return "";
+  if (cleaned.startsWith("data:image")) return true;
+  if (cleaned.startsWith("http://") || cleaned.startsWith("https://") || cleaned.startsWith("blob:")) return true;
+  if (cleaned.startsWith("iVBORw0KGgo") || cleaned.startsWith("/9j/")) return true;
+
+  return cleaned.length > 1000 && /^[A-Za-z0-9+/=\r\n]+$/.test(cleaned);
+}
+
+function normalizeImageSource(value) {
+  if (!looksLikeBase64Image(value)) return "";
+
+  const cleaned = value.trim();
+
   if (cleaned.startsWith("data:image")) return cleaned;
   if (cleaned.startsWith("http://") || cleaned.startsWith("https://") || cleaned.startsWith("blob:")) return cleaned;
 
   return `data:image/png;base64,${cleaned}`;
 }
 
-function findBase64Image(responseJson) {
-  if (!responseJson || typeof responseJson !== "object") return "";
+function findBase64Image(responseData) {
+  if (!responseData) return "";
 
-  const candidateKeys = [
+  if (typeof responseData === "string") {
+    return normalizeImageSource(responseData);
+  }
+
+  if (Array.isArray(responseData)) {
+    for (const item of responseData) {
+      const nested = findBase64Image(item);
+      if (nested) return nested;
+    }
+    return "";
+  }
+
+  if (typeof responseData !== "object") return "";
+
+  const preferredKeys = [
+    "composite_image",
     "result_base64",
     "image_base64",
     "result_image_base64",
     "rendered_image_base64",
-    "composite_image",
     "base64",
     "image",
     "result_image",
@@ -83,23 +108,18 @@ function findBase64Image(responseJson) {
     "data",
   ];
 
-  for (const key of candidateKeys) {
-    const value = responseJson[key];
+  for (const key of preferredKeys) {
+    const src = findBase64Image(responseData[key]);
+    if (src) return src;
+  }
 
-    if (typeof value === "string") {
-      const src = normalizeImageSource(value);
-      if (src) return src;
-    }
-
-    if (value && typeof value === "object") {
-      const nested = findBase64Image(value);
-      if (nested) return nested;
-    }
+  for (const value of Object.values(responseData)) {
+    const src = findBase64Image(value);
+    if (src) return src;
   }
 
   return "";
 }
-
 function parseResult(responseData) {
   if (typeof responseData === "string") {
     const src = normalizeImageSource(responseData);
