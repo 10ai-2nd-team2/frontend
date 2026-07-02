@@ -26,7 +26,7 @@ const T = {
   hanssem: "\ud55c\uc0d8",
   dongsuh: "\ub3d9\uc11c",
   white: "\ud654\uc774\ud2b8",
-  black: "\ube14\ub799",
+  wood: "우드",
   furnitureSelect: "\ubc30\uce58\ud560 \uac00\uad6c \uc120\ud0dd",
   selectedPrefix: "\ud604\uc7ac",
   selectedSuffix: "\uac1c \uac00\uad6c\uac00 \uc120\ud0dd\ub418\uc5b4 \uc788\uc2b5\ub2c8\ub2e4.",
@@ -404,11 +404,11 @@ export default function App() {
                   <input
                     type="radio"
                     name="theme"
-                    value="black"
-                    checked={theme === "black"}
-                    onChange={() => setTheme("black")}
+                    value="wood"
+                    checked={theme === "wood"}
+                    onChange={() => setTheme("wood")}
                   />
-                  <span>{T.black}</span>
+                  <span>{T.wood}</span>
                 </label>
               </div>
             </fieldset>
