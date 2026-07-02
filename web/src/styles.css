@@ -440,3 +440,16 @@ input:focus {
   min-width: 0;
   justify-content: center;
 }
+.furniture-item > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.furniture-item strong {
+  display: block;
+  white-space: nowrap;
+}
+
+.furniture-item .compact {
+  flex: 0 0 auto;
+}
