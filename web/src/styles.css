@@ -363,3 +363,27 @@ input:focus {
     grid-template-columns: 1fr;
   }
 }
+
+.reason-box {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 18px;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.reason-box h4 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.reason-box p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}

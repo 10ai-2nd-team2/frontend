@@ -36,6 +36,7 @@ const T = {
   resultTitle: "\ud569\uc131 \uacb0\uacfc",
   resultEmpty: "\ud569\uc131 \uacb0\uacfc\uac00 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
   download: "\uacb0\uacfc \uc774\ubbf8\uc9c0 \ub2e4\uc6b4\ub85c\ub4dc",
+  placementReason: "\ubc30\uce58 \uc774\uc720",
   previewAlt: "\uc5c5\ub85c\ub4dc\ud55c \ube48\ubc29 \ubbf8\ub9ac\ubcf4\uae30",
   resultAlt: "AI \uac00\uad6c \ud569\uc131 \uacb0\uacfc",
 };
@@ -136,6 +137,17 @@ function parseResult(responseData) {
   throw new Error(T.resultUrlMissing);
 }
 
+
+function parseReason(responseData) {
+  if (!responseData || typeof responseData !== "object") return "";
+
+  const reason = responseData.reason || responseData.comment || responseData.explanation || responseData.message;
+
+  if (typeof reason === "string") return reason.trim();
+  if (Array.isArray(reason)) return reason.filter(Boolean).join("\n").trim();
+
+  return "";
+}
 function buildRequestPayload({ roomWidthM, roomDepthM, theme, selections }) {
   const furnitureTypes = Object.entries(selections)
     .filter(([, enabled]) => enabled)
@@ -173,6 +185,7 @@ export default function App() {
   const [status, setStatus] = useState({ message: "", type: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resultImageUrl, setResultImageUrl] = useState("");
+  const [resultReason, setResultReason] = useState("");
 
   const previewUrl = useMemo(() => {
     if (!roomImage) return "";
@@ -197,6 +210,7 @@ export default function App() {
   async function handleSubmit(event) {
     event.preventDefault();
     setResultImageUrl("");
+    setResultReason("");
 
     if (!roomImage) {
       setStatus({ message: T.uploadRoom, type: "error" });
@@ -243,8 +257,10 @@ export default function App() {
         ? await response.json()
         : await response.text();
       const resultSrc = parseResult(responseData);
+      const reasonText = parseReason(responseData);
 
       setResultImageUrl(resultSrc);
+      setResultReason(reasonText);
       setStatus({ message: T.done, type: "success" });
     } catch (error) {
       console.error(error);
@@ -280,6 +296,7 @@ export default function App() {
               onChange={(event) => {
                 setRoomImage(event.target.files?.[0] || null);
                 setResultImageUrl("");
+                setResultReason("");
               }}
             />
             <label className="upload-button" htmlFor="room-image-upload">
@@ -408,6 +425,13 @@ export default function App() {
               {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
               <span>{T.resultEmpty}</span>
             </div>
+
+            {resultReason ? (
+              <div className="reason-box">
+                <h4>{T.placementReason}</h4>
+                <p>{resultReason}</p>
+              </div>
+            ) : null}
 
             {resultImageUrl ? (
               <a className="download-link" href={resultImageUrl} download>
