@@ -74,6 +74,7 @@ function findBase64Image(responseJson) {
     "image_base64",
     "result_image_base64",
     "rendered_image_base64",
+    "composite_image",
     "base64",
     "image",
     "result_image",
