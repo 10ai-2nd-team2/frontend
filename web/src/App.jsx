@@ -4,7 +4,7 @@ const T = {
   bed: "\uce68\ub300",
   sofaTable: "\uc18c\ud30c \ud14c\uc774\ube14",
   sofa: "\uc18c\ud30c",
-  vanity: "\ud654\uc7a5\ub300",
+  cabinet: "서랍",
   resultUrlMissing: "\uc11c\ubc84 \uc751\ub2f5\uc5d0 \uacb0\uacfc \uc774\ubbf8\uc9c0 \uc8fc\uc18c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.",
   selectFurniture: "\ucd5c\uc18c 1\uac1c \uc774\uc0c1\uc758 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
   invalidWidth: "\ubc29 \uac00\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
@@ -48,14 +48,14 @@ const FURNITURE_OPTIONS = [
   { key: "bed", label: T.bed, description: "bed" },
   { key: "sofa_table", label: T.sofaTable, description: "sofa table" },
   { key: "sofa", label: T.sofa, description: "sofa" },
-  { key: "vanity", label: T.vanity, description: "vanity" },
+  { key: "cabinet", label: T.cabinet, description: "cabinet" },
 ];
 
 const INITIAL_SELECTIONS = {
   bed: true,
   sofa_table: true,
   sofa: true,
-  vanity: true,
+  cabinet: true,
 };
 
 function looksLikeBase64Image(value) {
