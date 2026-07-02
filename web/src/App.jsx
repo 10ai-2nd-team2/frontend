@@ -138,16 +138,50 @@ function parseResult(responseData) {
 }
 
 
-function parseReason(responseData) {
-  if (!responseData || typeof responseData !== "object") return "";
+function parseResponseData(rawData) {
+  if (typeof rawData !== "string") return rawData;
 
-  const reason = responseData.reason || responseData.comment || responseData.explanation || responseData.message;
+  const trimmed = rawData.trim();
+
+  if (!trimmed) return rawData;
+
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return rawData;
+    }
+  }
+
+  return rawData;
+}
+
+function parseReason(responseData) {
+  const parsedData = parseResponseData(responseData);
+
+  if (!parsedData) return "";
+
+  if (typeof parsedData === "string") {
+    const reasonMatch = parsedData.match(/"reason"\s*:\s*"([\s\S]*?)"\s*,\s*"composite_image"/);
+    if (reasonMatch?.[1]) {
+      return reasonMatch[1]
+        .replace(/\\n/g, "\n")
+        .replace(/\\"/g, '"')
+        .trim();
+    }
+    return "";
+  }
+
+  if (typeof parsedData !== "object") return "";
+
+  const reason = parsedData.reason || parsedData.comment || parsedData.explanation || parsedData.message;
 
   if (typeof reason === "string") return reason.trim();
   if (Array.isArray(reason)) return reason.filter(Boolean).join("\n").trim();
 
   return "";
 }
+
 function buildRequestPayload({ roomWidthM, roomDepthM, theme, selections }) {
   const furnitureTypes = Object.entries(selections)
     .filter(([, enabled]) => enabled)
