@@ -138,6 +138,16 @@ function parseResult(responseData) {
 }
 
 
+function cleanReasonText(value) {
+  if (!value || typeof value !== "string") return "";
+
+  return value
+    .replace(/```[a-zA-Z]*\n?/g, "")
+    .replace(/```/g, "")
+    .replace(/^---\s*/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 function parseResponseData(rawData) {
   if (typeof rawData !== "string") return rawData;
 
@@ -164,10 +174,7 @@ function parseReason(responseData) {
   if (typeof parsedData === "string") {
     const reasonMatch = parsedData.match(/"reason"\s*:\s*"([\s\S]*?)"\s*,\s*"composite_image"/);
     if (reasonMatch?.[1]) {
-      return reasonMatch[1]
-        .replace(/\\n/g, "\n")
-        .replace(/\\"/g, '"')
-        .trim();
+      return cleanReasonText(reasonMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"'));
     }
     return "";
   }
@@ -176,8 +183,8 @@ function parseReason(responseData) {
 
   const reason = parsedData.reason || parsedData.comment || parsedData.explanation || parsedData.message;
 
-  if (typeof reason === "string") return reason.trim();
-  if (Array.isArray(reason)) return reason.filter(Boolean).join("\n").trim();
+  if (typeof reason === "string") return cleanReasonText(reason);
+  if (Array.isArray(reason)) return cleanReasonText(reason.filter(Boolean).join("\n"));
 
   return "";
 }
@@ -454,7 +461,14 @@ export default function App() {
           </div>
 
           <div className="result-box">
-            <h3 className="preview-title">{T.resultTitle}</h3>
+            <div className="result-header">
+              <h3 className="preview-title">{T.resultTitle}</h3>
+              {resultImageUrl ? (
+                <a className="download-button" href={resultImageUrl} download>
+                  {T.download}
+                </a>
+              ) : null}
+            </div>
             <div className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""}`}>
               {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
               <span>{T.resultEmpty}</span>
@@ -465,12 +479,6 @@ export default function App() {
                 <h4>{T.placementReason}</h4>
                 <p>{resultReason}</p>
               </div>
-            ) : null}
-
-            {resultImageUrl ? (
-              <a className="download-link" href={resultImageUrl} download>
-                {T.download}
-              </a>
             ) : null}
           </div>
         </aside>
