@@ -1194,3 +1194,18 @@ textarea,
   white-space: nowrap;
   line-height: 1;
 }
+
+/* 채워줘 홈즈 제목 왼쪽 로고 */
+.brand-title-with-logo {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.brand-title-logo {
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
