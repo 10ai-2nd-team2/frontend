@@ -204,7 +204,7 @@ input:focus {
 
 .upload-button:hover {
   border-color: var(--primary);
-  background: #fff0df;
+  background: transparent;
   transform: translateY(-1px);
   box-shadow: var(--shadow-soft);
 }
@@ -268,7 +268,7 @@ input:focus {
 
 .choice:hover {
   border-color: rgba(201, 106, 44, 0.45);
-  background: #fff7ed;
+  background: transparent;
 }
 
 input[type="radio"] {
@@ -520,7 +520,7 @@ input[type="radio"] {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fffaf2;
+  background: transparent;
 }
 
 .furniture-result-item strong {
@@ -547,7 +547,7 @@ input[type="radio"] {
   padding: 0 11px;
   border-radius: 999px;
   color: #9a4319;
-  background: #fff0df;
+  background: transparent;
   font-size: 12px;
   font-weight: 850;
   text-decoration: none;
@@ -627,7 +627,7 @@ input[type="radio"] {
 
 .tts-button.secondary {
   color: #9a4319;
-  background: #fff0df;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -686,7 +686,7 @@ input[type="radio"] {
 
 .tts-button.secondary {
   color: #9a4319;
-  background: #fff0df;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -852,7 +852,7 @@ input[type="radio"] {
 
 .tts-button.secondary {
   color: #8b3b15 !important;
-  background: #fff0df !important;
+  background: transparent;
   box-shadow: inset 0 0 0 1px rgba(154, 67, 25, 0.16) !important;
 }
 
@@ -980,7 +980,7 @@ textarea,
   border: 1px solid rgba(201, 106, 44, 0.22);
   border-radius: 999px;
   color: #8b3b15;
-  background: #fff0df;
+  background: transparent;
   font: inherit;
   font-size: 13px;
   font-weight: 900;
@@ -1077,7 +1077,7 @@ textarea,
   max-height: 92vh;
   object-fit: contain;
   border-radius: 20px;
-  background: #fffaf2;
+  background: transparent;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
   cursor: default;
 }
@@ -1104,7 +1104,7 @@ textarea,
 }
 
 .image-lightbox-close:hover {
-  background: #ffffff;
+  background: transparent;
   transform: translateY(-1px);
 }
 
@@ -1147,7 +1147,7 @@ textarea,
   border: 1px solid var(--line);
   border-radius: 14px;
   object-fit: cover;
-  background: #ffffff;
+  background: transparent;
   box-shadow: 0 8px 18px rgba(94, 54, 23, 0.08);
 }
 
@@ -1298,4 +1298,27 @@ textarea,
 .brand-eyebrow span {
   display: inline-block !important;
   white-space: nowrap !important;
+}
+
+
+/* 로고 배경을 사이트 배경색과 맞춤 */
+.eyebrow-logo {
+  background: #f7efe4 !important;
+  padding: 2px !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 로고 배경을 사이트 배경색과 맞춤 */
+.eyebrow-logo {
+  background: #f7efe4 !important;
+  padding: 2px !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 로고 흰 배경 제거 효과 */
+.eyebrow-logo {
+  mix-blend-mode: multiply !important;
+  background: transparent !important;
 }
