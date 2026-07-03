@@ -923,46 +923,7 @@ input[type="radio"] {
 .preview-box.is-clickable {
   cursor: zoom-in;
 }
-
-.preview-box.is-clickable::after {
-  content: "클릭해서 크게 보기";
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  padding: 7px 10px;
-  border-radius: 999px;
-  color: #6b3a1e;
-  background: rgba(255, 250, 242, 0.88);
-  border: 1px solid rgba(201, 106, 44, 0.18);
-  font-size: 12px;
-  font-weight: 850;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: 0.16s ease;
-  pointer-events: none;
-}
-
-.preview-box.is-clickable:hover::after {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.result-preview.is-expanded {
-  min-height: min(72vh, 720px) !important;
-  cursor: zoom-out;
-}
-
-.result-preview.is-expanded img {
-  max-height: min(68vh, 680px) !important;
-}
-
-.result-preview.is-expanded::after {
-  content: "클릭해서 줄이기";
-  opacity: 1;
-  transform: translateY(0);
-}
-
+
 @media (max-width: 720px) {
   .page {
     padding-top: 24px;
@@ -978,9 +939,6 @@ input[type="radio"] {
     padding: 18px;
   }
 
-  .result-preview.is-expanded {
-    min-height: 440px !important;
-  }
 }
 
 /* Text wrapping polish */
@@ -1169,3 +1127,6 @@ textarea,
     font-size: 28px;
   }
 }
+
+
+
