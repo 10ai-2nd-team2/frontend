@@ -157,6 +157,15 @@ function cleanReasonText(value) {
     .replace(/^\s*---\s*$/gm, "")
     .replace(/\*\*/g, "")
     .replace(/`([^`]+)`/g, "$1")
+    .replace(/\((bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\)/gi, "")
+    .replace(/\brot_deg\s*=\s*[-\d.]+\s*\uc73c\ub85c?\s*\uc124\uc815\ud558\uc5ec?/g, "")
+    .replace(/\brot_deg\s*=\s*[-\d.]+/g, "")
+    .replace(/\bpos_[wdhxy]\s*=\s*[-\d.]+m?/gi, "")
+    .replace(/\b[xydwh]\s*=\s*[-\d.]+m?/gi, "")
+    .replace(/\b[-\d.]+\s*m\b/g, "")
+    .replace(/\(\s*\)/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([,.])/g, "$1")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -675,6 +684,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
