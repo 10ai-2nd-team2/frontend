@@ -311,14 +311,14 @@ export default function App() {
     }
 
     const timer = window.setInterval(() => {
-      setLoadingStepIndex((prev) => prev + 1);
+      setLoadingStepIndex((prev) => Math.min(prev + 1, LOADING_MESSAGES.length - 1));
     }, 1800);
 
     return () => window.clearInterval(timer);
   }, [isSubmitting]);
 
   const selectedFurnitureCount = Object.values(selections).filter(Boolean).length;
-  const loadingMessage = LOADING_MESSAGES[loadingStepIndex % LOADING_MESSAGES.length];
+  const loadingMessage = LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
   function handleSpeakReason() {
     if (!resultReason) {
@@ -684,6 +684,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
