@@ -982,3 +982,23 @@ input[type="radio"] {
     min-height: 440px !important;
   }
 }
+
+/* Text wrapping polish */
+body,
+button,
+input,
+select,
+textarea,
+.reason-box,
+.reason-box p,
+.furniture-result-box,
+.furniture-result-item,
+.preview-box span,
+.status {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.reason-box p {
+  white-space: pre-line;
+}

@@ -157,24 +157,25 @@ function cleanReasonText(value) {
     .replace(/^\s*---\s*$/gm, "")
     .replace(/\*\*/g, "")
     .replace(/`([^`]+)`/g, "$1")
-    // (pos_w: 3.2, pos_d: -1.066), (rot_deg: 90) 같은 내부 좌표 괄호는 통째로 제거
-    .replace(/\([^)]*(?:pos_|rot_deg|rotation)[^)]*\)/gi, "")
-    // 침대 (bed), 소파 (sofa) 같은 내부 코드명 제거
-    .replace(/\s*\((?:bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\)\s*/gi, " ")
-    // 괄호 밖에 남은 좌표/회전값 제거. = 와 : 둘 다 처리
-    .replace(/\b(?:rot_deg|rotation)\s*[:=]\s*-?\d+(?:\.\d+)?\s*(?:도|degree|degrees)?\s*(?:으로|로)?\s*(?:설정(?:하여|했습니다)?)?/gi, "")
-    .replace(/\b(?:pos_w|pos_d|pos_h|pos_x|pos_y|x|y|w|d|h)\s*[:=]\s*-?\d+(?:\.\d+)?\s*m?/gi, "")
+    // 좌표/회전값이 들어간 괄호는 통째로 제거
+    .replace(/[（(][^）)]*(?:pos[_-]?[wdhxy]|rot[_-]?deg|rotation|좌표|회전)[^）)]*[）)]/gi, "")
+    // 영어 내부 코드명 제거
+    .replace(/\s*[（(]\s*(?:bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\s*[）)]\s*/gi, " ")
+    // 괄호 밖에 남은 좌표/회전 토큰 제거. pos_w, pos_d, pos w, pos-d 전부 처리
+    .replace(/\b(?:pos\s*[_-]?\s*[wdhxy]|rot\s*[_-]?\s*deg|rotation)\s*[:=：]\s*-?\d+(?:\.\d+)?\s*(?:m|도|degree|degrees)?\s*(?:으로|로)?\s*(?:설정(?:하여|했습니다)?)?/gi, "")
+    // x/y/w/d/h 단독 수치 토큰 제거
+    .replace(/\b(?:x|y|w|d|h)\s*[:=：]\s*-?\d+(?:\.\d+)?\s*m?/gi, "")
+    // 혹시 토큰 이름만 남았을 때 제거
+    .replace(/\b(?:pos\s*[_-]?\s*[wdhxy]|rot\s*[_-]?\s*deg|rotation)\b/gi, "")
     // 사용자 설명에는 불필요한 정확한 미터 수치 제거
     .replace(/(?:약|최소)?\s*-?\d+(?:\.\d+)?\s*m\s*(?:이상|정도)?/g, "")
-    .replace(/\(\s*,?\s*\)/g, "")
-    .replace(/\(\s*\)/g, "")
-    .replace(/\s+([,.])/g, "$1")
+    .replace(/[（(]\s*[,，:：;；]?\s*[）)]/g, "")
+    .replace(/\s+([,.，。])/g, "$1")
+    .replace(/([:：])\s*[,，]/g, "$1")
     .replace(/[ \t]{2,}/g, " ")
-    .replace(/:\s*,/g, ":")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
-
 function parseResponseData(rawData) {
   if (typeof rawData !== "string") return rawData;
 
@@ -719,6 +720,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
