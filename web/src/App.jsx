@@ -1,5 +1,8 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 
+import SplashScreen from "./components/SplashScreen/SplashScreen.jsx";
+import { initializeApp, minimumSplashDelay } from "./app/initializeApp.js";
+
 const T = {
   bed: "\uce68\ub300",
   sofaTable: "\uc18c\ud30c \ud14c\uc774\ube14",
@@ -303,6 +306,7 @@ function buildRequestPayload({ roomWidthM, roomDepthM, theme, brand, selections 
 }
 
 export default function App() {
+  const [isAppLoading, setIsAppLoading] = useState(true);
   const [roomImage, setRoomImage] = useState(null);
   const [roomWidthM, setRoomWidthM] = useState("");
   const [roomDepthM, setRoomDepthM] = useState("");
@@ -317,6 +321,20 @@ export default function App() {
   const [isResultExpanded, setIsResultExpanded] = useState(false);
   const [loadingStepIndex, setLoadingStepIndex] = useState(0);
   const previewPanelRef = useRef(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    Promise.all([initializeApp(), minimumSplashDelay()])
+      .catch((error) => console.error("앱 초기화에 실패했습니다.", error))
+      .finally(() => {
+        if (isMounted) setIsAppLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const previewUrl = useMemo(() => {
     if (!roomImage) return "";
@@ -369,6 +387,10 @@ export default function App() {
 
   const selectedFurnitureCount = Object.values(selections).filter(Boolean).length;
   const loadingMessage = LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
+
+  if (isAppLoading) {
+    return <SplashScreen />;
+  }
 
   function handleSpeakReason() {
     if (!resultReason) {
