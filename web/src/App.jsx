@@ -308,6 +308,13 @@ export default function App() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+  useEffect(() => {
+    return () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSubmitting) {
@@ -376,6 +383,7 @@ export default function App() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    handleStopSpeak();
     setResultImageUrl("");
     setResultReason("");
     setResultFurnitures([]);
@@ -471,6 +479,7 @@ export default function App() {
               accept="image/*"
               required
               onChange={(event) => {
+                handleStopSpeak();
                 setRoomImage(event.target.files?.[0] || null);
                 setResultImageUrl("");
                 setResultReason("");
@@ -689,6 +698,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
