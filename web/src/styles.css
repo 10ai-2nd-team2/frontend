@@ -1322,3 +1322,9 @@ textarea,
   mix-blend-mode: multiply !important;
   background: transparent !important;
 }
+
+/* 투명 로고 표시 */
+.eyebrow-logo {
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+}

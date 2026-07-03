@@ -330,9 +330,16 @@ export default function App() {
   }, [previewUrl]);
   useEffect(() => {
     return () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+      const audio = window.__holmesTtsAudio;
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
       }
+      if (window.__holmesTtsAudioUrl) {
+        URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+      }
+      window.__holmesTtsAudio = null;
+      window.__holmesTtsAudioUrl = null;
     };
   }, []);
 
@@ -370,48 +377,77 @@ export default function App() {
   const selectedFurnitureCount = Object.values(selections).filter(Boolean).length;
   const loadingMessage = LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
-  function handleSpeakReason() {
+  async function handleSpeakReason() {
     if (!resultReason) {
       return;
     }
 
-    if (!("speechSynthesis" in window)) {
-      alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-
     const cleanText = resultReason
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
-      .replace(/---/g, "")
+      .replace(/###/g, "")
       .replace(/\*\*/g, "")
       .replace(/`([^`]+)`/g, "$1")
       .trim();
 
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    const voices = window.speechSynthesis.getVoices();
-    const koreanVoice = voices.find((voice) => voice.lang?.toLowerCase().startsWith("ko"));
-
-    if (koreanVoice) {
-      utterance.voice = koreanVoice;
+    if (!cleanText) {
+      return;
     }
 
-    utterance.lang = "ko-KR";
-    utterance.rate = 0.92;
-    utterance.pitch = 1;
-    utterance.volume = 1;
+    try {
+      handleStopSpeak();
 
-    window.speechSynthesis.speak(utterance);
+      const response = await fetch("https://gong-gan.koreacentral.cloudapp.azure.com/api/tts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          text: cleanText,
+          voice: "ko-KR-SunHiNeural",
+        }),
+      });
+
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`TTS 실패: ${response.status} ${message}`);
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+
+      window.__holmesTtsAudioUrl = audioUrl;
+      window.__holmesTtsAudio = audio;
+
+      audio.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        window.__holmesTtsAudioUrl = null;
+        window.__holmesTtsAudio = null;
+      };
+
+      await audio.play();
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "음성 재생 중 오류가 발생했습니다.");
+    }
   }
 
   function handleStopSpeak() {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }
+    const audio = window.__holmesTtsAudio;
 
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+
+    if (window.__holmesTtsAudioUrl) {
+      URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+    }
+
+    window.__holmesTtsAudio = null;
+    window.__holmesTtsAudioUrl = null;
+  }
   function updateFurnitureSelection(key, value) {
     setSelections((prev) => ({
       ...prev,
@@ -499,7 +535,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow brand-eyebrow"><img className="eyebrow-logo" src="/assets/holmes-logo.png" alt="채워줘 홈즈 로고" /><span>채워줘, 홈즈!</span></p>
+          <p className="eyebrow brand-eyebrow"><img className="eyebrow-logo" src="/assets/holmes-logo-transparent.png" alt="채워줘 홈즈 로고" /><span>채워줘, 홈즈!</span></p>
         </div>
       </section>
 
@@ -793,6 +829,9 @@ export default function App() {
     </main>
   );
 }
+
+
+
 
 
 
