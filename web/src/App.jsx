@@ -8,19 +8,26 @@ const T = {
   sofaTable: "\uc18c\ud30c \ud14c\uc774\ube14",
   sofa: "\uc18c\ud30c",
   cabinet: "서랍",
-  resultUrlMissing: "\uc11c\ubc84 \uc751\ub2f5\uc5d0 \uacb0\uacfc \uc774\ubbf8\uc9c0 \uc8fc\uc18c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.",
-  selectFurniture: "\ucd5c\uc18c 1\uac1c \uc774\uc0c1\uc758 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
-  invalidWidth: "\ubc29 \uac00\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
-  invalidDepth: "\ubc29 \uc138\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
-  uploadRoom: "\ube48\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud574 \uc8fc\uc138\uc694.",
-  processing: "\uc11c\ubc84\uc5d0\uc11c \uac00\uad6c \ubc30\uce58\uc640 \ud569\uc131\uc744 \uc9c4\ud589 \uc911\uc785\ub2c8\ub2e4. \uc7a0\uc2dc\ub9cc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694.",
+  resultUrlMissing:
+    "\uc11c\ubc84 \uc751\ub2f5\uc5d0 \uacb0\uacfc \uc774\ubbf8\uc9c0 \uc8fc\uc18c\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.",
+  selectFurniture:
+    "\ucd5c\uc18c 1\uac1c \uc774\uc0c1\uc758 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
+  invalidWidth:
+    "\ubc29 \uac00\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
+  invalidDepth:
+    "\ubc29 \uc138\ub85c \uae38\uc774\ub97c \uc62c\ubc14\ub974\uac8c \uc785\ub825\ud574 \uc8fc\uc138\uc694.",
+  uploadRoom:
+    "\ube48\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud574 \uc8fc\uc138\uc694.",
+  processing:
+    "\uc11c\ubc84\uc5d0\uc11c \uac00\uad6c \ubc30\uce58\uc640 \ud569\uc131\uc744 \uc9c4\ud589 \uc911\uc785\ub2c8\ub2e4. \uc7a0\uc2dc\ub9cc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694.",
   done: "\ud569\uc131\uc774 \uc644\ub8cc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
   failed: "\ud569\uc131 \uc2e4\ud328",
   serverError: "\uc11c\ubc84 \uc624\ub958",
   title: "채워줘, 홈즈!",
   hero: "\ube48\ubc29 \uc0ac\uc9c4\uacfc \uc2e4\uc81c \ubc29 \ud06c\uae30\ub97c \uc785\ub825\ud558\uace0, \uc0c9\uc0c1 \ud14c\ub9c8\uc640 \uc6d0\ud558\ub294 \uac00\uad6c\ub97c \uc120\ud0dd\ud558\uba74 AI\uac00 \ub370\uc774\ud130\ubca0\uc774\uc2a4\uc758 \uac00\uad6c \uc815\ubcf4\ub97c \ubc14\ud0d5\uc73c\ub85c \uc790\ub3d9 \ubc30\uce58 \uc774\ubbf8\uc9c0\ub97c \uc0dd\uc131\ud569\ub2c8\ub2e4.",
   inputInfo: "\uc785\ub825 \uc815\ubcf4",
-  inputHelp: "\ubc29 \uc0ac\uc9c4, \uc2e4\uc81c \ud06c\uae30, \uc0c9\uc0c1 \ud14c\ub9c8, \ubc30\uce58\ud560 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
+  inputHelp:
+    "\ubc29 \uc0ac\uc9c4, \uc2e4\uc81c \ud06c\uae30, \uc0c9\uc0c1 \ud14c\ub9c8, \ubc30\uce58\ud560 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
   roomPhoto: "\ube48\ubc29 \uc0ac\uc9c4",
   roomWidth: "\ubc29 \uac00\ub85c \uae38\uc774(m)",
   roomDepth: "\ubc29 \uc138\ub85c \uae38\uc774(m)",
@@ -32,15 +39,18 @@ const T = {
   wood: "우드",
   furnitureSelect: "\ubc30\uce58\ud560 \uac00\uad6c \uc120\ud0dd",
   selectedPrefix: "\ud604\uc7ac",
-  selectedSuffix: "\uac1c \uac00\uad6c\uac00 \uc120\ud0dd\ub418\uc5b4 \uc788\uc2b5\ub2c8\ub2e4.",
+  selectedSuffix:
+    "\uac1c \uac00\uad6c\uac00 \uc120\ud0dd\ub418\uc5b4 \uc788\uc2b5\ub2c8\ub2e4.",
   use: "\uc0ac\uc6a9",
   exclude: "\uc81c\uc678",
   submit: "\ud569\uc131\ud558\uae30",
   submitting: "\ud569\uc131 \uc911...",
   previewTitle: "빈방 사진",
-  previewEmpty: "\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud558\uba74 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
+  previewEmpty:
+    "\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud558\uba74 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
   resultTitle: "합성 결과",
-  resultEmpty: "\ud569\uc131 \uacb0\uacfc\uac00 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
+  resultEmpty:
+    "\ud569\uc131 \uacb0\uacfc\uac00 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
   download: "다운로드",
   placementReason: "\ubc30\uce58 \uc774\uc720",
   previewAlt: "\uc5c5\ub85c\ub4dc\ud55c \ube48\ubc29 \ubbf8\ub9ac\ubcf4\uae30",
@@ -74,8 +84,14 @@ function looksLikeBase64Image(value) {
   const cleaned = value.trim();
 
   if (cleaned.startsWith("data:image")) return true;
-  if (cleaned.startsWith("http://") || cleaned.startsWith("https://") || cleaned.startsWith("blob:")) return true;
-  if (cleaned.startsWith("iVBORw0KGgo") || cleaned.startsWith("/9j/")) return true;
+  if (
+    cleaned.startsWith("http://") ||
+    cleaned.startsWith("https://") ||
+    cleaned.startsWith("blob:")
+  )
+    return true;
+  if (cleaned.startsWith("iVBORw0KGgo") || cleaned.startsWith("/9j/"))
+    return true;
 
   return cleaned.length > 1000 && /^[A-Za-z0-9+/=\r\n]+$/.test(cleaned);
 }
@@ -86,7 +102,12 @@ function normalizeImageSource(value) {
   const cleaned = value.trim();
 
   if (cleaned.startsWith("data:image")) return cleaned;
-  if (cleaned.startsWith("http://") || cleaned.startsWith("https://") || cleaned.startsWith("blob:")) return cleaned;
+  if (
+    cleaned.startsWith("http://") ||
+    cleaned.startsWith("https://") ||
+    cleaned.startsWith("blob:")
+  )
+    return cleaned;
 
   return `data:image/png;base64,${cleaned}`;
 }
@@ -150,34 +171,44 @@ function parseResult(responseData) {
   throw new Error(T.resultUrlMissing);
 }
 
-
 function cleanReasonText(value) {
   if (!value || typeof value !== "string") return "";
 
-  return value
-    .replace(/```[a-zA-Z]*/g, "")
-    .replace(/```/g, "")
-    .replace(/^\s*---\s*$/gm, "")
-    .replace(/\*\*/g, "")
-    .replace(/`([^`]+)`/g, "$1")
-    // 좌표/회전값이 들어간 괄호는 통째로 제거
-    .replace(/[（(][^）)]*(?:pos[_-]?[wdhxy]|rot[_-]?deg|rotation|좌표|회전)[^）)]*[）)]/gi, "")
-    // 영어 내부 코드명 제거
-    .replace(/\s*[（(]\s*(?:bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\s*[）)]\s*/gi, " ")
-    // 괄호 밖에 남은 좌표/회전 토큰 제거. pos_w, pos_d, pos w, pos-d 전부 처리
-    .replace(/\b(?:pos\s*[_-]?\s*[wdhxy]|rot\s*[_-]?\s*deg|rotation)\s*[:=：]\s*-?\d+(?:\.\d+)?\s*(?:m|도|degree|degrees)?\s*(?:으로|로)?\s*(?:설정(?:하여|했습니다)?)?/gi, "")
-    // x/y/w/d/h 단독 수치 토큰 제거
-    .replace(/\b(?:x|y|w|d|h)\s*[:=：]\s*-?\d+(?:\.\d+)?\s*m?/gi, "")
-    // 혹시 토큰 이름만 남았을 때 제거
-    .replace(/\b(?:pos\s*[_-]?\s*[wdhxy]|rot\s*[_-]?\s*deg|rotation)\b/gi, "")
-    // 사용자 설명에는 불필요한 정확한 미터 수치 제거
-    .replace(/(?:약|최소)?\s*-?\d+(?:\.\d+)?\s*m\s*(?:이상|정도)?/g, "")
-    .replace(/[（(]\s*[,，:：;；]?\s*[）)]/g, "")
-    .replace(/\s+([,.，。])/g, "$1")
-    .replace(/([:：])\s*[,，]/g, "$1")
-    .replace(/[ \t]{2,}/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return (
+    value
+      .replace(/```[a-zA-Z]*/g, "")
+      .replace(/```/g, "")
+      .replace(/^\s*---\s*$/gm, "")
+      .replace(/\*\*/g, "")
+      .replace(/`([^`]+)`/g, "$1")
+      // 좌표/회전값이 들어간 괄호는 통째로 제거
+      .replace(
+        /[（(][^）)]*(?:pos[_-]?[wdhxy]|rot[_-]?deg|rotation|좌표|회전)[^）)]*[）)]/gi,
+        "",
+      )
+      // 영어 내부 코드명 제거
+      .replace(
+        /\s*[（(]\s*(?:bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\s*[）)]\s*/gi,
+        " ",
+      )
+      // 괄호 밖에 남은 좌표/회전 토큰 제거. pos_w, pos_d, pos w, pos-d 전부 처리
+      .replace(
+        /\b(?:pos\s*[_-]?\s*[wdhxy]|rot\s*[_-]?\s*deg|rotation)\s*[:=：]\s*-?\d+(?:\.\d+)?\s*(?:m|도|degree|degrees)?\s*(?:으로|로)?\s*(?:설정(?:하여|했습니다)?)?/gi,
+        "",
+      )
+      // x/y/w/d/h 단독 수치 토큰 제거
+      .replace(/\b(?:x|y|w|d|h)\s*[:=：]\s*-?\d+(?:\.\d+)?\s*m?/gi, "")
+      // 혹시 토큰 이름만 남았을 때 제거
+      .replace(/\b(?:pos\s*[_-]?\s*[wdhxy]|rot\s*[_-]?\s*deg|rotation)\b/gi, "")
+      // 사용자 설명에는 불필요한 정확한 미터 수치 제거
+      .replace(/(?:약|최소)?\s*-?\d+(?:\.\d+)?\s*m\s*(?:이상|정도)?/g, "")
+      .replace(/[（(]\s*[,，:：;；]?\s*[）)]/g, "")
+      .replace(/\s+([,.，。])/g, "$1")
+      .replace(/([:：])\s*[,，]/g, "$1")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
 }
 function parseResponseData(rawData) {
   if (typeof rawData !== "string") return rawData;
@@ -221,23 +252,31 @@ function parseReason(responseData) {
   if (!parsedData) return "";
 
   if (typeof parsedData === "string") {
-    const reasonMatch = parsedData.match(/"reason"\s*:\s*"([\s\S]*?)"\s*,\s*"composite_image"/);
+    const reasonMatch = parsedData.match(
+      /"reason"\s*:\s*"([\s\S]*?)"\s*,\s*"composite_image"/,
+    );
     if (reasonMatch?.[1]) {
-      return cleanReasonText(reasonMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"'));
+      return cleanReasonText(
+        reasonMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"'),
+      );
     }
     return "";
   }
 
   if (typeof parsedData !== "object") return "";
 
-  const reason = parsedData.reason || parsedData.comment || parsedData.explanation || parsedData.message;
+  const reason =
+    parsedData.reason ||
+    parsedData.comment ||
+    parsedData.explanation ||
+    parsedData.message;
 
   if (typeof reason === "string") return cleanReasonText(reason);
-  if (Array.isArray(reason)) return cleanReasonText(reason.filter(Boolean).join("\n"));
+  if (Array.isArray(reason))
+    return cleanReasonText(reason.filter(Boolean).join("\n"));
 
   return "";
 }
-
 
 function parseSelectedFurnitures(responseData) {
   const parsedData = parseResponseData(responseData);
@@ -267,7 +306,8 @@ function parseSelectedFurnitures(responseData) {
 }
 
 function formatPrice(value) {
-  if (value === null || value === undefined || value === "") return "가격 정보 없음";
+  if (value === null || value === undefined || value === "")
+    return "가격 정보 없음";
 
   const number = Number(value);
 
@@ -276,7 +316,13 @@ function formatPrice(value) {
   return `${number.toLocaleString("ko-KR")}원`;
 }
 
-function buildRequestPayload({ roomWidthM, roomDepthM, theme, brand, selections }) {
+function buildRequestPayload({
+  roomWidthM,
+  roomDepthM,
+  theme,
+  brand,
+  selections,
+}) {
   const furnitureTypes = Object.entries(selections)
     .filter(([, enabled]) => enabled)
     .map(([key]) => key);
@@ -348,9 +394,16 @@ export default function App() {
   }, [previewUrl]);
   useEffect(() => {
     return () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+      const audio = window.__holmesTtsAudio;
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
       }
+      if (window.__holmesTtsAudioUrl) {
+        URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+      }
+      window.__holmesTtsAudio = null;
+      window.__holmesTtsAudioUrl = null;
     };
   }, []);
 
@@ -379,61 +432,93 @@ export default function App() {
     }
 
     const timer = window.setInterval(() => {
-      setLoadingStepIndex((prev) => Math.min(prev + 1, LOADING_MESSAGES.length - 1));
+      setLoadingStepIndex((prev) =>
+        Math.min(prev + 1, LOADING_MESSAGES.length - 1),
+      );
     }, 1800);
 
     return () => window.clearInterval(timer);
   }, [isSubmitting]);
 
-  const selectedFurnitureCount = Object.values(selections).filter(Boolean).length;
-  const loadingMessage = LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
+  const selectedFurnitureCount =
+    Object.values(selections).filter(Boolean).length;
+  const loadingMessage =
+    LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
-  if (isAppLoading) {
-    return <SplashScreen />;
-  }
-
-  function handleSpeakReason() {
+  async function handleSpeakReason() {
     if (!resultReason) {
       return;
     }
 
-    if (!("speechSynthesis" in window)) {
-      alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-
     const cleanText = resultReason
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
-      .replace(/---/g, "")
+      .replace(/###/g, "")
       .replace(/\*\*/g, "")
       .replace(/`([^`]+)`/g, "$1")
       .trim();
 
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    const voices = window.speechSynthesis.getVoices();
-    const koreanVoice = voices.find((voice) => voice.lang?.toLowerCase().startsWith("ko"));
-
-    if (koreanVoice) {
-      utterance.voice = koreanVoice;
+    if (!cleanText) {
+      return;
     }
 
-    utterance.lang = "ko-KR";
-    utterance.rate = 0.92;
-    utterance.pitch = 1;
-    utterance.volume = 1;
+    try {
+      handleStopSpeak();
 
-    window.speechSynthesis.speak(utterance);
+      const response = await fetch(
+        "https://gong-gan.koreacentral.cloudapp.azure.com/api/tts",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            text: cleanText,
+            voice: "ko-KR-SunHiNeural",
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(`TTS 실패: ${response.status} ${message}`);
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+
+      window.__holmesTtsAudioUrl = audioUrl;
+      window.__holmesTtsAudio = audio;
+
+      audio.onended = () => {
+        URL.revokeObjectURL(audioUrl);
+        window.__holmesTtsAudioUrl = null;
+        window.__holmesTtsAudio = null;
+      };
+
+      await audio.play();
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "음성 재생 중 오류가 발생했습니다.");
+    }
   }
 
   function handleStopSpeak() {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-  }
+    const audio = window.__holmesTtsAudio;
 
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+
+    if (window.__holmesTtsAudioUrl) {
+      URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+    }
+
+    window.__holmesTtsAudio = null;
+    window.__holmesTtsAudioUrl = null;
+  }
   function updateFurnitureSelection(key, value) {
     setSelections((prev) => ({
       ...prev,
@@ -482,14 +567,20 @@ export default function App() {
     setStatus({ message: T.processing, type: "" });
 
     window.setTimeout(() => {
-      previewPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      previewPanelRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }, 80);
 
     try {
-      const response = await fetch("https://gong-gan.koreacentral.cloudapp.azure.com/api/style-room", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        "https://gong-gan.koreacentral.cloudapp.azure.com/api/style-room",
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       if (!response.ok) {
         const message = await response.text();
@@ -521,7 +612,14 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow brand-eyebrow"><img className="eyebrow-logo" src="/assets/holmes-logo.png" alt="채워줘 홈즈 로고" /><span>채워줘, 홈즈!</span></p>
+          <p className="eyebrow brand-eyebrow">
+            <img
+              className="eyebrow-logo"
+              src="/assets/holmes-logo-v2.png"
+              alt="채워줘 홈즈 로고"
+            />
+            <span>채워줘, 홈즈!</span>
+          </p>
         </div>
       </section>
 
@@ -552,7 +650,9 @@ export default function App() {
             <label className="upload-button" htmlFor="room-image-upload">
               <span className="upload-icon">+</span>
               <span>
-                {roomImage ? roomImage.name : "\ube48\ubc29 \uc0ac\uc9c4 \uc5c5\ub85c\ub4dc"}
+                {roomImage
+                  ? roomImage.name
+                  : "\ube48\ubc29 \uc0ac\uc9c4 \uc5c5\ub85c\ub4dc"}
               </span>
             </label>
           </div>
@@ -659,7 +759,9 @@ export default function App() {
                         type="radio"
                         name={item.key}
                         checked={selections[item.key] === true}
-                        onChange={() => updateFurnitureSelection(item.key, true)}
+                        onChange={() =>
+                          updateFurnitureSelection(item.key, true)
+                        }
                       />
                       {T.use}
                     </label>
@@ -668,7 +770,9 @@ export default function App() {
                         type="radio"
                         name={item.key}
                         checked={selections[item.key] === false}
-                        onChange={() => updateFurnitureSelection(item.key, false)}
+                        onChange={() =>
+                          updateFurnitureSelection(item.key, false)
+                        }
                       />
                       {T.exclude}
                     </label>
@@ -678,7 +782,11 @@ export default function App() {
             </div>
           </fieldset>
 
-          <button className="primary-button" type="submit" disabled={isSubmitting}>
+          <button
+            className="primary-button"
+            type="submit"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? T.submitting : T.submit}
           </button>
 
@@ -734,9 +842,15 @@ export default function App() {
                 }
               }}
             >
-              {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
+              {resultImageUrl ? (
+                <img src={resultImageUrl} alt={T.resultAlt} />
+              ) : null}
               {isSubmitting ? (
-                <div className="loading-overlay" role="status" aria-live="polite">
+                <div
+                  className="loading-overlay"
+                  role="status"
+                  aria-live="polite"
+                >
                   <div className="loading-spinner" aria-hidden="true" />
                   <strong>합성 준비 중</strong>
                   <p>{loadingMessage}</p>
@@ -756,7 +870,11 @@ export default function App() {
                         <span>{formatPrice(item.price)}</span>
                       </div>
                       {item.productUrl ? (
-                        <a href={item.productUrl} target="_blank" rel="noreferrer">
+                        <a
+                          href={item.productUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           상품 보기
                         </a>
                       ) : null}
@@ -771,10 +889,18 @@ export default function App() {
                 <div className="reason-header">
                   <h4>{T.placementReason}</h4>
                   <div className="tts-actions">
-                    <button type="button" className="tts-button" onClick={handleSpeakReason}>
+                    <button
+                      type="button"
+                      className="tts-button"
+                      onClick={handleSpeakReason}
+                    >
                       🔊 읽어주기
                     </button>
-                    <button type="button" className="tts-button secondary" onClick={handleStopSpeak}>
+                    <button
+                      type="button"
+                      className="tts-button secondary"
+                      onClick={handleStopSpeak}
+                    >
                       정지
                     </button>
                   </div>
@@ -815,29 +941,3 @@ export default function App() {
     </main>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
