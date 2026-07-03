@@ -876,3 +876,109 @@ input[type="radio"] {
     text-align: center !important;
   }
 }
+
+/* Layout spacing alignment polish */
+.page {
+  padding-top: 36px;
+}
+
+.hero {
+  align-items: center;
+  margin: 0 0 28px;
+  padding: 18px 0;
+}
+
+.eyebrow {
+  line-height: 1.12;
+}
+
+.form-card,
+.preview-card {
+  padding: 26px;
+}
+
+.section-title {
+  margin-bottom: 20px;
+}
+
+.status {
+  min-height: 0 !important;
+  margin: 14px 0 0 !important;
+}
+
+.radio-row {
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+.choice,
+.compact label {
+  justify-content: flex-start !important;
+}
+
+.option-grid .choice {
+  justify-content: flex-start !important;
+}
+
+.preview-box.is-clickable {
+  cursor: zoom-in;
+}
+
+.preview-box.is-clickable::after {
+  content: "클릭해서 크게 보기";
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: #6b3a1e;
+  background: rgba(255, 250, 242, 0.88);
+  border: 1px solid rgba(201, 106, 44, 0.18);
+  font-size: 12px;
+  font-weight: 850;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: 0.16s ease;
+  pointer-events: none;
+}
+
+.preview-box.is-clickable:hover::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.result-preview.is-expanded {
+  min-height: min(72vh, 720px) !important;
+  cursor: zoom-out;
+}
+
+.result-preview.is-expanded img {
+  max-height: min(68vh, 680px) !important;
+}
+
+.result-preview.is-expanded::after {
+  content: "클릭해서 줄이기";
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding-top: 24px;
+  }
+
+  .hero {
+    margin-bottom: 20px;
+    padding: 14px 0;
+  }
+
+  .form-card,
+  .preview-card {
+    padding: 18px;
+  }
+
+  .result-preview.is-expanded {
+    min-height: 440px !important;
+  }
+}

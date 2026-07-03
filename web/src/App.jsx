@@ -295,6 +295,7 @@ export default function App() {
   const [resultImageUrl, setResultImageUrl] = useState("");
   const [resultReason, setResultReason] = useState("");
   const [resultFurnitures, setResultFurnitures] = useState([]);
+  const [isResultExpanded, setIsResultExpanded] = useState(false);
   const [loadingStepIndex, setLoadingStepIndex] = useState(0);
   const previewPanelRef = useRef(null);
 
@@ -387,6 +388,7 @@ export default function App() {
     setResultImageUrl("");
     setResultReason("");
     setResultFurnitures([]);
+    setIsResultExpanded(false);
 
     if (!roomImage) {
       setStatus({ message: T.uploadRoom, type: "error" });
@@ -446,6 +448,7 @@ export default function App() {
       setResultImageUrl(resultSrc);
       setResultReason(reasonText);
       setResultFurnitures(selectedFurnitures);
+      setIsResultExpanded(false);
       setStatus({ message: T.done, type: "success" });
     } catch (error) {
       console.error(error);
@@ -484,6 +487,7 @@ export default function App() {
                 setResultImageUrl("");
                 setResultReason("");
                 setResultFurnitures([]);
+                setIsResultExpanded(false);
               }}
             />
             <label className="upload-button" htmlFor="room-image-upload">
@@ -619,9 +623,11 @@ export default function App() {
             {isSubmitting ? T.submitting : T.submit}
           </button>
 
-          <p className={`status ${status.type}`} role="status">
-            {status.message}
-          </p>
+          {status.message ? (
+            <p className={`status ${status.type}`} role="status">
+              {status.message}
+            </p>
+          ) : null}
         </form>
 
         <aside className="card preview-card" ref={previewPanelRef}>
@@ -643,7 +649,22 @@ export default function App() {
                 </a>
               ) : null}
             </div>
-            <div className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""} ${isSubmitting ? "is-loading" : ""}`}>
+            <div
+              className={`preview-box result-preview ${resultImageUrl ? "has-image is-clickable" : ""} ${isResultExpanded ? "is-expanded" : ""} ${isSubmitting ? "is-loading" : ""}`}
+              role={resultImageUrl ? "button" : undefined}
+              tabIndex={resultImageUrl ? 0 : undefined}
+              title={resultImageUrl ? "이미지를 크게 보기" : undefined}
+              onClick={() => {
+                if (resultImageUrl) setIsResultExpanded((prev) => !prev);
+              }}
+              onKeyDown={(event) => {
+                if (!resultImageUrl) return;
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setIsResultExpanded((prev) => !prev);
+                }
+              }}
+            >
               {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
               {isSubmitting ? (
                 <div className="loading-overlay" role="status" aria-live="polite">
@@ -698,6 +719,8 @@ export default function App() {
     </main>
   );
 }
+
+
 
 
 
