@@ -645,9 +645,19 @@ export default function App() {
             <div className="result-header">
               <h3 className="preview-title">{T.resultTitle}</h3>
               {resultImageUrl ? (
-                <a className="download-button" href={resultImageUrl} download>
-                  다운로드
-                </a>
+                <div className="result-actions">
+                  <button
+                    className="view-large-button"
+                    type="button"
+                    onClick={() => setIsResultExpanded((prev) => !prev)}
+                    aria-pressed={isResultExpanded}
+                  >
+                    {isResultExpanded ? "작게 보기" : "크게 보기"}
+                  </button>
+                  <a className="download-button" href={resultImageUrl} download>
+                    다운로드
+                  </a>
+                </div>
               ) : null}
             </div>
             <div
@@ -720,6 +730,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
