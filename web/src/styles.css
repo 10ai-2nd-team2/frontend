@@ -1050,3 +1050,19 @@ textarea,
     font-size: 12px;
   }
 }
+
+/* Furniture use/exclude radio vertical alignment */
+.furniture-item {
+  align-items: center;
+}
+
+.furniture-item .radio-row.compact {
+  align-items: center !important;
+  justify-content: flex-end !important;
+  align-self: center;
+}
+
+.furniture-item .radio-row.compact label {
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
