@@ -319,6 +319,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!isResultExpanded) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsResultExpanded(false);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isResultExpanded]);
+  useEffect(() => {
     if (!isSubmitting) {
       setLoadingStepIndex(0);
       return undefined;
@@ -649,10 +667,10 @@ export default function App() {
                   <button
                     className="view-large-button"
                     type="button"
-                    onClick={() => setIsResultExpanded((prev) => !prev)}
+                    onClick={() => setIsResultExpanded(true)}
                     aria-pressed={isResultExpanded}
                   >
-                    {isResultExpanded ? "작게 보기" : "크게 보기"}
+                    크게 보기
                   </button>
                   <a className="download-button" href={resultImageUrl} download>
                     다운로드
@@ -661,18 +679,18 @@ export default function App() {
               ) : null}
             </div>
             <div
-              className={`preview-box result-preview ${resultImageUrl ? "has-image is-clickable" : ""} ${isResultExpanded ? "is-expanded" : ""} ${isSubmitting ? "is-loading" : ""}`}
+              className={`preview-box result-preview ${resultImageUrl ? "has-image is-clickable" : ""} ${isSubmitting ? "is-loading" : ""}`}
               role={resultImageUrl ? "button" : undefined}
               tabIndex={resultImageUrl ? 0 : undefined}
               title={resultImageUrl ? "이미지를 크게 보기" : undefined}
               onClick={() => {
-                if (resultImageUrl) setIsResultExpanded((prev) => !prev);
+                if (resultImageUrl) setIsResultExpanded(true);
               }}
               onKeyDown={(event) => {
                 if (!resultImageUrl) return;
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
-                  setIsResultExpanded((prev) => !prev);
+                  setIsResultExpanded(true);
                 }
               }}
             >
@@ -727,9 +745,39 @@ export default function App() {
           </div>
         </aside>
       </section>
+
+      {isResultExpanded && resultImageUrl ? (
+        <div
+          className="image-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="합성 결과 크게 보기"
+          onClick={() => setIsResultExpanded(false)}
+        >
+          <button
+            className="image-lightbox-close"
+            type="button"
+            aria-label="크게 보기 닫기"
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsResultExpanded(false);
+            }}
+          >
+            ×
+          </button>
+          <img
+            src={resultImageUrl}
+            alt={T.resultAlt}
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      ) : null}
     </main>
   );
 }
+
+
+
 
 
 
