@@ -1224,3 +1224,78 @@ textarea,
   flex-shrink: 0 !important;
   display: block !important;
 }
+
+/* 채워줘 홈즈 제목 로고 */
+.brand-title-logo {
+  width: 46px !important;
+  height: 46px !important;
+  object-fit: contain !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+  margin-right: 10px !important;
+}
+
+.brand-title-text {
+  display: inline-block !important;
+  vertical-align: middle !important;
+}
+
+/* 메인 타이틀: 로고 + 채워줘 홈즈 */
+.app-main-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.app-main-title-logo {
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.app-main-title span {
+  display: inline-block !important;
+  white-space: nowrap !important;
+}
+
+/* 채워줘 홈즈 상단 로고 */
+.brand-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.eyebrow-logo {
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.brand-eyebrow span {
+  display: inline-block !important;
+  white-space: nowrap !important;
+}
+
+/* 채워줘 홈즈 상단 로고 */
+.brand-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.eyebrow-logo {
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+
+.brand-eyebrow span {
+  display: inline-block !important;
+  white-space: nowrap !important;
+}

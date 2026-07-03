@@ -14,7 +14,7 @@ const T = {
   done: "\ud569\uc131\uc774 \uc644\ub8cc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
   failed: "\ud569\uc131 \uc2e4\ud328",
   serverError: "\uc11c\ubc84 \uc624\ub958",
-  title: "\ube48\ubc29 \uc0ac\uc9c4\uc73c\ub85c \uac00\uad6c \uc790\ub3d9 \ubc30\uce58\ud558\uae30",
+  title: "채워줘, 홈즈!",
   hero: "\ube48\ubc29 \uc0ac\uc9c4\uacfc \uc2e4\uc81c \ubc29 \ud06c\uae30\ub97c \uc785\ub825\ud558\uace0, \uc0c9\uc0c1 \ud14c\ub9c8\uc640 \uc6d0\ud558\ub294 \uac00\uad6c\ub97c \uc120\ud0dd\ud558\uba74 AI\uac00 \ub370\uc774\ud130\ubca0\uc774\uc2a4\uc758 \uac00\uad6c \uc815\ubcf4\ub97c \ubc14\ud0d5\uc73c\ub85c \uc790\ub3d9 \ubc30\uce58 \uc774\ubbf8\uc9c0\ub97c \uc0dd\uc131\ud569\ub2c8\ub2e4.",
   inputInfo: "\uc785\ub825 \uc815\ubcf4",
   inputHelp: "\ubc29 \uc0ac\uc9c4, \uc2e4\uc81c \ud06c\uae30, \uc0c9\uc0c1 \ud14c\ub9c8, \ubc30\uce58\ud560 \uac00\uad6c\ub97c \uc120\ud0dd\ud574 \uc8fc\uc138\uc694.",
@@ -34,9 +34,9 @@ const T = {
   exclude: "\uc81c\uc678",
   submit: "\ud569\uc131\ud558\uae30",
   submitting: "\ud569\uc131 \uc911...",
-  previewTitle: "\ube48\ubc29 \uc0ac\uc9c4",
+  previewTitle: "빈방 사진",
   previewEmpty: "\ubc29 \uc0ac\uc9c4\uc744 \uc5c5\ub85c\ub4dc\ud558\uba74 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
-  resultTitle: "\ud569\uc131 \uacb0\uacfc",
+  resultTitle: "합성 결과",
   resultEmpty: "\ud569\uc131 \uacb0\uacfc\uac00 \uc5ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.",
   download: "다운로드",
   placementReason: "\ubc30\uce58 \uc774\uc720",
@@ -499,7 +499,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow">{"\ucc44\uc6cc\uc918, \ud648\uc988!"}</p>
+          <p className="eyebrow brand-eyebrow"><img className="eyebrow-logo" src="/assets/holmes-logo.png" alt="채워줘 홈즈 로고" /><span>채워줘, 홈즈!</span></p>
         </div>
       </section>
 
@@ -793,6 +793,12 @@ export default function App() {
     </main>
   );
 }
+
+
+
+
+
+
 
 
 
