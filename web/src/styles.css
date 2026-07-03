@@ -1130,3 +1130,43 @@ textarea,
 
 
 
+
+/* Used furniture thumbnail */
+.furniture-result-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.furniture-result-thumb {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  object-fit: cover;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(94, 54, 23, 0.08);
+}
+
+.furniture-result-info {
+  min-width: 0;
+}
+
+.furniture-result-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 520px) {
+  .furniture-result-main {
+    width: 100%;
+  }
+
+  .furniture-result-thumb {
+    width: 64px;
+    height: 64px;
+  }
+}

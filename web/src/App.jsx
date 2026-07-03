@@ -194,6 +194,24 @@ function parseResponseData(rawData) {
   return rawData;
 }
 
+function getFurnitureImageUrl(item) {
+  if (!item || typeof item !== "object") return "";
+
+  return (
+    item.image_url ||
+    item.imageUrl ||
+    item.blob_url ||
+    item.blobUrl ||
+    item.thumbnail_url ||
+    item.thumbnailUrl ||
+    item.product_image_url ||
+    item.productImageUrl ||
+    item.image ||
+    item.image_src ||
+    item.imageSrc ||
+    ""
+  );
+}
 function parseReason(responseData) {
   const parsedData = parseResponseData(responseData);
 
@@ -775,6 +793,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
