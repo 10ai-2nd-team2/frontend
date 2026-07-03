@@ -157,15 +157,20 @@ function cleanReasonText(value) {
     .replace(/^\s*---\s*$/gm, "")
     .replace(/\*\*/g, "")
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/\((bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\)/gi, "")
-    .replace(/\brot_deg\s*=\s*[-\d.]+\s*\uc73c\ub85c?\s*\uc124\uc815\ud558\uc5ec?/g, "")
-    .replace(/\brot_deg\s*=\s*[-\d.]+/g, "")
-    .replace(/\bpos_[wdhxy]\s*=\s*[-\d.]+m?/gi, "")
-    .replace(/\b[xydwh]\s*=\s*[-\d.]+m?/gi, "")
-    .replace(/\b[-\d.]+\s*m\b/g, "")
+    // (pos_w: 3.2, pos_d: -1.066), (rot_deg: 90) 같은 내부 좌표 괄호는 통째로 제거
+    .replace(/\([^)]*(?:pos_|rot_deg|rotation)[^)]*\)/gi, "")
+    // 침대 (bed), 소파 (sofa) 같은 내부 코드명 제거
+    .replace(/\s*\((?:bed|sofa|sofaTable|sofa_table|cabinet|dresser|vanity|tvStand|table)\)\s*/gi, " ")
+    // 괄호 밖에 남은 좌표/회전값 제거. = 와 : 둘 다 처리
+    .replace(/\b(?:rot_deg|rotation)\s*[:=]\s*-?\d+(?:\.\d+)?\s*(?:도|degree|degrees)?\s*(?:으로|로)?\s*(?:설정(?:하여|했습니다)?)?/gi, "")
+    .replace(/\b(?:pos_w|pos_d|pos_h|pos_x|pos_y|x|y|w|d|h)\s*[:=]\s*-?\d+(?:\.\d+)?\s*m?/gi, "")
+    // 사용자 설명에는 불필요한 정확한 미터 수치 제거
+    .replace(/(?:약|최소)?\s*-?\d+(?:\.\d+)?\s*m\s*(?:이상|정도)?/g, "")
+    .replace(/\(\s*,?\s*\)/g, "")
     .replace(/\(\s*\)/g, "")
-    .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([,.])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/:\s*,/g, ":")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -684,6 +689,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
