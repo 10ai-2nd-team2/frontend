@@ -535,7 +535,7 @@ export default function App() {
     <main className="page">
       <section className="hero">
         <div>
-          <p className="eyebrow brand-eyebrow"><img className="eyebrow-logo" src="/assets/holmes-logo-transparent.png" alt="채워줘 홈즈 로고" /><span>채워줘, 홈즈!</span></p>
+          <p className="eyebrow brand-eyebrow"><img className="eyebrow-logo" src="/assets/holmes-logo-v2.png" alt="채워줘 홈즈 로고" /><span>채워줘, 홈즈!</span></p>
         </div>
       </section>
 
@@ -829,6 +829,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
