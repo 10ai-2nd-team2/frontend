@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 
 const T = {
   bed: "\uce68\ub300",
@@ -57,6 +57,13 @@ const INITIAL_SELECTIONS = {
   sofa: true,
   cabinet: true,
 };
+
+const LOADING_MESSAGES = [
+  "빈방 구조를 분석하는 중입니다.",
+  "선택한 조건에 맞는 가구를 찾는 중입니다.",
+  "방 크기와 동선을 고려해 배치를 계산하는 중입니다.",
+  "가구 이미지를 자연스럽게 합성하는 중입니다.",
+];
 
 function looksLikeBase64Image(value) {
   if (!value || typeof value !== "string") return false;
@@ -274,6 +281,8 @@ export default function App() {
   const [resultImageUrl, setResultImageUrl] = useState("");
   const [resultReason, setResultReason] = useState("");
   const [resultFurnitures, setResultFurnitures] = useState([]);
+  const [loadingStepIndex, setLoadingStepIndex] = useState(0);
+  const previewPanelRef = useRef(null);
 
   const previewUrl = useMemo(() => {
     if (!roomImage) return "";
@@ -286,7 +295,63 @@ export default function App() {
     };
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (!isSubmitting) {
+      setLoadingStepIndex(0);
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setLoadingStepIndex((prev) => prev + 1);
+    }, 1800);
+
+    return () => window.clearInterval(timer);
+  }, [isSubmitting]);
+
   const selectedFurnitureCount = Object.values(selections).filter(Boolean).length;
+  const loadingMessage = LOADING_MESSAGES[loadingStepIndex % LOADING_MESSAGES.length];
+
+  function handleSpeakReason() {
+    if (!resultReason) {
+      return;
+    }
+
+    if (!("speechSynthesis" in window)) {
+      alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const cleanText = resultReason
+      .replace(/```[a-zA-Z]*/g, "")
+      .replace(/```/g, "")
+      .replace(/---/g, "")
+      .replace(/\*\*/g, "")
+      .replace(/`([^`]+)`/g, "$1")
+      .trim();
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    const voices = window.speechSynthesis.getVoices();
+    const koreanVoice = voices.find((voice) => voice.lang?.toLowerCase().startsWith("ko"));
+
+    if (koreanVoice) {
+      utterance.voice = koreanVoice;
+    }
+
+    utterance.lang = "ko-KR";
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function handleStopSpeak() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
 
   function updateFurnitureSelection(key, value) {
     setSelections((prev) => ({
@@ -330,7 +395,12 @@ export default function App() {
     formData.append("furniture_types", requestJson.furniture_types.join(","));
 
     setIsSubmitting(true);
+    setLoadingStepIndex(0);
     setStatus({ message: T.processing, type: "" });
+
+    window.setTimeout(() => {
+      previewPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
 
     try {
       const response = await fetch("https://gong-gan.koreacentral.cloudapp.azure.com/api/style-room", {
@@ -431,32 +501,6 @@ export default function App() {
 
           <div className="grid-2 option-grid">
             <fieldset className="field-group">
-              <legend>{T.theme}</legend>
-              <div className="radio-row">
-                <label className="choice">
-                  <input
-                    type="radio"
-                    name="theme"
-                    value="white"
-                    checked={theme === "white"}
-                    onChange={() => setTheme("white")}
-                  />
-                  <span>{T.white}</span>
-                </label>
-                <label className="choice">
-                  <input
-                    type="radio"
-                    name="theme"
-                    value="wood"
-                    checked={theme === "wood"}
-                    onChange={() => setTheme("wood")}
-                  />
-                  <span>{T.wood}</span>
-                </label>
-              </div>
-            </fieldset>
-
-            <fieldset className="field-group">
               <legend>{T.brand}</legend>
               <div className="radio-row">
                 <label className="choice">
@@ -478,6 +522,32 @@ export default function App() {
                     onChange={() => setBrand("dongsuh")}
                   />
                   <span>{T.dongsuh}</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset className="field-group">
+              <legend>{T.theme}</legend>
+              <div className="radio-row">
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="theme"
+                    value="white"
+                    checked={theme === "white"}
+                    onChange={() => setTheme("white")}
+                  />
+                  <span>{T.white}</span>
+                </label>
+                <label className="choice">
+                  <input
+                    type="radio"
+                    name="theme"
+                    value="wood"
+                    checked={theme === "wood"}
+                    onChange={() => setTheme("wood")}
+                  />
+                  <span>{T.wood}</span>
                 </label>
               </div>
             </fieldset>
@@ -531,7 +601,7 @@ export default function App() {
           </p>
         </form>
 
-        <aside className="card preview-card">
+        <aside className="card preview-card" ref={previewPanelRef}>
           <div className="section-title">
             <h2 className="preview-title">{T.previewTitle}</h2>
           </div>
@@ -550,8 +620,15 @@ export default function App() {
                 </a>
               ) : null}
             </div>
-            <div className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""}`}>
+            <div className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""} ${isSubmitting ? "is-loading" : ""}`}>
               {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
+              {isSubmitting ? (
+                <div className="loading-overlay" role="status" aria-live="polite">
+                  <div className="loading-spinner" aria-hidden="true" />
+                  <strong>합성 준비 중</strong>
+                  <p>{loadingMessage}</p>
+                </div>
+              ) : null}
               <span>{T.resultEmpty}</span>
             </div>
 
@@ -578,7 +655,17 @@ export default function App() {
 
             {resultReason ? (
               <div className="reason-box">
-                <h4>{T.placementReason}</h4>
+                <div className="reason-header">
+                  <h4>{T.placementReason}</h4>
+                  <div className="tts-actions">
+                    <button type="button" className="tts-button" onClick={handleSpeakReason}>
+                      🔊 읽어주기
+                    </button>
+                    <button type="button" className="tts-button secondary" onClick={handleStopSpeak}>
+                      정지
+                    </button>
+                  </div>
+                </div>
                 <p>{resultReason}</p>
               </div>
             ) : null}
@@ -588,3 +675,8 @@ export default function App() {
     </main>
   );
 }
+
+
+
+
+
