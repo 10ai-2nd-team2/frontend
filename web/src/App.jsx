@@ -195,6 +195,44 @@ function parseReason(responseData) {
   return "";
 }
 
+
+function parseSelectedFurnitures(responseData) {
+  const parsedData = parseResponseData(responseData);
+
+  if (!parsedData || typeof parsedData !== "object") return [];
+
+  const candidates = [
+    parsedData.selected_furnitures,
+    parsedData.matched_furnitures,
+    parsedData.furnitures,
+    parsedData.items,
+  ];
+
+  const list = candidates.find(Array.isArray);
+
+  if (!list) return [];
+
+  return list
+    .filter((item) => item && typeof item === "object")
+    .map((item, index) => ({
+      id: item.id || `${item.category || "furniture"}-${index}`,
+      name: item.name || item.title || item.category || "가구",
+      category: item.category || "",
+      price: item.price ?? item.price_won ?? item.cost ?? null,
+      productUrl: item.product_url || item.url || item.link || "",
+    }));
+}
+
+function formatPrice(value) {
+  if (value === null || value === undefined || value === "") return "가격 정보 없음";
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) return String(value);
+
+  return `${number.toLocaleString("ko-KR")}원`;
+}
+
 function buildRequestPayload({ roomWidthM, roomDepthM, theme, brand, selections }) {
   const furnitureTypes = Object.entries(selections)
     .filter(([, enabled]) => enabled)
@@ -235,6 +273,7 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [resultImageUrl, setResultImageUrl] = useState("");
   const [resultReason, setResultReason] = useState("");
+  const [resultFurnitures, setResultFurnitures] = useState([]);
 
   const previewUrl = useMemo(() => {
     if (!roomImage) return "";
@@ -260,6 +299,7 @@ export default function App() {
     event.preventDefault();
     setResultImageUrl("");
     setResultReason("");
+    setResultFurnitures([]);
 
     if (!roomImage) {
       setStatus({ message: T.uploadRoom, type: "error" });
@@ -309,9 +349,11 @@ export default function App() {
         : await response.text();
       const resultSrc = parseResult(responseData);
       const reasonText = parseReason(responseData);
+      const selectedFurnitures = parseSelectedFurnitures(responseData);
 
       setResultImageUrl(resultSrc);
       setResultReason(reasonText);
+      setResultFurnitures(selectedFurnitures);
       setStatus({ message: T.done, type: "success" });
     } catch (error) {
       console.error(error);
@@ -348,6 +390,7 @@ export default function App() {
                 setRoomImage(event.target.files?.[0] || null);
                 setResultImageUrl("");
                 setResultReason("");
+                setResultFurnitures([]);
               }}
             />
             <label className="upload-button" htmlFor="room-image-upload">
@@ -511,6 +554,27 @@ export default function App() {
               {resultImageUrl ? <img src={resultImageUrl} alt={T.resultAlt} /> : null}
               <span>{T.resultEmpty}</span>
             </div>
+
+            {resultFurnitures.length > 0 ? (
+              <div className="furniture-result-box">
+                <h4>사용된 가구</h4>
+                <div className="furniture-result-list">
+                  {resultFurnitures.map((item) => (
+                    <article className="furniture-result-item" key={item.id}>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <span>{formatPrice(item.price)}</span>
+                      </div>
+                      {item.productUrl ? (
+                        <a href={item.productUrl} target="_blank" rel="noreferrer">
+                          상품 보기
+                        </a>
+                      ) : null}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             {resultReason ? (
               <div className="reason-box">
