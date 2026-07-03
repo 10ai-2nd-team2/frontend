@@ -1328,3 +1328,26 @@ textarea,
   background: transparent !important;
   mix-blend-mode: normal !important;
 }
+
+/* FORCE: 채워줘 홈즈 로고 글씨 크기에 맞게 확대 */
+.brand-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.eyebrow-logo {
+  width: 68px !important;
+  height: 68px !important;
+  object-fit: contain !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+}
+
+/* 로고를 조금 아래로 내리기 */
+.eyebrow-logo {
+  transform: translateY(6px) !important;
+}
+
