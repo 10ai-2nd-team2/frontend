@@ -1,0 +1,11 @@
+{
+  "name": "gonggan-app-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "native:sync": "npm --prefix web run native:sync",
+    "android": "npm --prefix web run android",
+    "ios": "npm --prefix web run ios"
+  }
+}
