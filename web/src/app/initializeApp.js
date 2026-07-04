@@ -3,7 +3,15 @@ export async function initializeApp() {
   await Promise.resolve();
 }
 
-export function minimumSplashDelay(duration = 900) {
+export function waitForSplashPaint() {
+  return new Promise((resolve) => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(resolve);
+    });
+  });
+}
+
+export function minimumSplashDelay(duration = 2000) {
   return new Promise((resolve) => {
     window.setTimeout(resolve, duration);
   });

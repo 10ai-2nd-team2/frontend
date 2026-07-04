@@ -10,8 +10,8 @@
       "enabled": true
     },
     "SplashScreen": {
-      "launchShowDuration": 1000,
-      "launchAutoHide": true,
+      "launchShowDuration": 10000,
+      "launchAutoHide": false,
       "showSpinner": false,
       "backgroundColor": "#faf8f4"
     }

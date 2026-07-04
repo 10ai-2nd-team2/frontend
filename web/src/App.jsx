@@ -1,7 +1,12 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 
 import SplashScreen from "./components/SplashScreen/SplashScreen.jsx";
-import { initializeApp, minimumSplashDelay } from "./app/initializeApp.js";
+import {
+  initializeApp,
+  minimumSplashDelay,
+  waitForSplashPaint,
+} from "./app/initializeApp.js";
+import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
 const T = {
   bed: "\uce68\ub300",
@@ -353,6 +358,7 @@ function buildRequestPayload({
 
 export default function App() {
   const [isAppLoading, setIsAppLoading] = useState(true);
+  const [isSplashReady, setIsSplashReady] = useState(false);
   const [roomImage, setRoomImage] = useState(null);
   const [roomWidthM, setRoomWidthM] = useState("");
   const [roomDepthM, setRoomDepthM] = useState("");
@@ -369,18 +375,33 @@ export default function App() {
   const previewPanelRef = useRef(null);
 
   useEffect(() => {
+    if (!isSplashReady) return undefined;
+
     let isMounted = true;
 
-    Promise.all([initializeApp(), minimumSplashDelay()])
-      .catch((error) => console.error("앱 초기화에 실패했습니다.", error))
-      .finally(() => {
+    async function startApp() {
+      try {
+        await NativeSplashScreen.hide();
+      } catch (error) {
+        console.warn("네이티브 스플래시 종료에 실패했습니다.", error);
+      }
+
+      try {
+        await waitForSplashPaint();
+        await Promise.all([initializeApp(), minimumSplashDelay()]);
+      } catch (error) {
+        console.error("앱 초기화에 실패했습니다.", error);
+      } finally {
         if (isMounted) setIsAppLoading(false);
-      });
+      }
+    }
+
+    startApp();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [isSplashReady]);
 
   const previewUrl = useMemo(() => {
     if (!roomImage) return "";
@@ -606,6 +627,10 @@ export default function App() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (isAppLoading) {
+    return <SplashScreen onReady={() => setIsSplashReady(true)} />;
   }
 
   return (
