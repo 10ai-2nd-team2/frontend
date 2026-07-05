@@ -128,7 +128,7 @@ h1 {
 }
 
 .section-title {
-  margin-bottom: 22px;
+  margin-bottom: 12px;
 }
 
 .section-title h2 {
@@ -498,7 +498,7 @@ input[type="radio"] {
 
 .option-grid .choice {
   min-width: 0;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .furniture-item > div:first-child {
@@ -905,7 +905,6 @@ input[type="radio"] {
     font-size: 12px;
   }
 }
-
 
 .room-viewer {
   width: 100%;
