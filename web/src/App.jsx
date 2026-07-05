@@ -13,6 +13,7 @@ const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
 const AZURE_SPEECH_KEY =
   import.meta.env.VITE_AZURE_SPEECH_KEY || "";
+  console.log(AZURE_SPEECH_KEY) 
 const AZURE_SPEECH_REGION =
   import.meta.env.VITE_AZURE_SPEECH_REGION || "koreacentral";
 const AZURE_SPEECH_VOICE =
