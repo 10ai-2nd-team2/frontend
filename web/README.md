@@ -29,10 +29,18 @@ GitHub와 Azure Static Web Apps를 연결할 때 빌드 설정을 아래처럼 �
 
 ## Azure 환경 변수
 
-Static Web Apps 리소스에서 아래 Application setting을 추가하세요.
+Static Web Apps 리소스에는 아래 Application setting을 추가하세요.
 
 ```text
 API_TARGET_BASE_URL=http://20.214.186.172:8000
+```
+
+프론트의 Azure TTS는 Vite 빌드 시점 env를 사용하므로, GitHub repository secrets에도 아래 값을 추가해야 합니다.
+
+```text
+VITE_AZURE_SPEECH_KEY=...
+VITE_AZURE_SPEECH_REGION=koreacentral
+VITE_AZURE_SPEECH_VOICE=ko-KR-SunHiNeural
 ```
 
 나중에 FastAPI에 도메인과 HTTPS를 붙이면 아래처럼 바꾸면 됩니다.
