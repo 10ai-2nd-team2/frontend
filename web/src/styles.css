@@ -1051,3 +1051,53 @@ input[type="radio"] {
     border-radius: 14px;
   }
 }
+
+/* Force RoomView to fill fullscreen modal */
+.room-view-lightbox {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(16px, 3vw, 44px) !important;
+  background: rgba(30, 20, 12, 0.76) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.room-view-lightbox-content {
+  position: relative !important;
+  width: min(96vw, 1440px) !important;
+  height: min(92vh, 920px) !important;
+  min-height: 520px !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  background: #fffaf2 !important;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42) !important;
+}
+
+.room-view-lightbox-content > * {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+}
+
+.room-view-lightbox-content canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 640px) {
+  .room-view-lightbox {
+    padding: 10px !important;
+  }
+
+  .room-view-lightbox-content {
+    width: 98vw !important;
+    height: 88vh !important;
+    min-height: 420px !important;
+    border-radius: 14px !important;
+  }
+}
