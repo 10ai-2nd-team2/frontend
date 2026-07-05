@@ -13,7 +13,6 @@ const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
 const AZURE_SPEECH_KEY =
   "F8ZOhJnnxE0NnB6oMsu7SEPP2BhIjDzcOqORkHWHR7v51HMvWLyVJQQJ99CGACNns7RXJ3w3AAAYACOGgmOA";
-console.log(AZURE_SPEECH_KEY);
 const AZURE_SPEECH_REGION = "koreacentral";
 const AZURE_SPEECH_VOICE = "ko-KR-SunHiNeural";
 const AZURE_TTS_ENDPOINT = `https://${AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`;
@@ -1110,33 +1109,6 @@ export default function App() {
         </aside>
       </section>
 
-      {isRoomViewOpen ? (
-        <div
-          className="room-view-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="3D 보기"
-          onClick={() => setIsRoomViewOpen(true)}
-        >
-          <button
-            className="image-lightbox-close"
-            type="button"
-            aria-label="3D 보기 닫기"
-            onClick={(event) => {
-              event.stopPropagation();
-              setIsRoomViewOpen(false);
-            }}
-          >
-            ×
-          </button>
-          <div
-            className="room-view-lightbox-content"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <RoomView onClose={() => setIsRoomViewOpen(false)} />
-          </div>
-        </div>
-      ) : null}
       {isResultExpanded && resultImageUrl ? (
         <div
           className="image-lightbox"
@@ -1166,4 +1138,3 @@ export default function App() {
     </main>
   );
 }
-

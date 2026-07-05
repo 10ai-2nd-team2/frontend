@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment } from "@react-three/drei";
+import * as THREE from "three";
 
 function Furniture({ item }) {
   const { scene } = useGLTF(item.glb_url);
