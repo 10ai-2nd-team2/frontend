@@ -255,7 +255,7 @@ function parseResponseData(rawData) {
 function getFurnitureImageUrl(item) {
   if (!item || typeof item !== "object") return "";
 
-  return (
+  const explicitUrl =
     item.image_url ||
     item.imageUrl ||
     item.blob_url ||
@@ -267,8 +267,15 @@ function getFurnitureImageUrl(item) {
     item.image ||
     item.image_src ||
     item.imageSrc ||
-    ""
-  );
+    "";
+
+  if (explicitUrl) return explicitUrl;
+
+  if (item.id) {
+    return `outputs/image/${item.id}.png`;
+  }
+
+  return "";
 }
 
 function normalizeFurnitureImageUrl(value) {
@@ -282,7 +289,7 @@ function normalizeFurnitureImageUrl(value) {
   }
 
   return new URL(
-    trimmed.replace(/^\/+/, ""),
+    trimmed.replace(/\\/g, "/").replace(/^\/+/, ""),
     FURNITURE_IMAGE_BASE_URL,
   ).toString();
 }
