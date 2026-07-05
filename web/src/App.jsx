@@ -1103,6 +1103,33 @@ export default function App() {
         </aside>
       </section>
 
+      {isRoomViewOpen ? (
+        <div
+          className="room-view-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="3D 보기"
+          onClick={() => setIsRoomViewOpen(false)}
+        >
+          <button
+            className="image-lightbox-close"
+            type="button"
+            aria-label="3D 보기 닫기"
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsRoomViewOpen(false);
+            }}
+          >
+            ×
+          </button>
+          <div
+            className="room-view-lightbox-content"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <RoomView onClose={() => setIsRoomViewOpen(false)} />
+          </div>
+        </div>
+      ) : null}
       {isResultExpanded && resultImageUrl ? (
         <div
           className="image-lightbox"
@@ -1132,4 +1159,6 @@ export default function App() {
     </main>
   );
 }
+
+
 
