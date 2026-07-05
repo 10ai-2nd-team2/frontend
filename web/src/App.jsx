@@ -8,9 +8,10 @@ import {
 } from "./app/initializeApp.js";
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
+const FURNITURE_IMAGE_BASE_URL =
+  "https://10ai2ndteam2storage.blob.core.windows.net/";
 const AZURE_SPEECH_KEY =
-  import.meta.env.VITE_AZURE_SPEECH_KEY ||
-  "F8ZOhJnnxE0NnB6oMsu7SEPP2BhIjDzcOqORkHWHR7v51HMvWLyVJQQJ99CGACNns7RXJ3w3AAAYACOGgmOA";
+  import.meta.env.VITE_AZURE_SPEECH_KEY || "";
 const AZURE_SPEECH_REGION =
   import.meta.env.VITE_AZURE_SPEECH_REGION || "koreacentral";
 const AZURE_SPEECH_VOICE =
@@ -269,6 +270,22 @@ function getFurnitureImageUrl(item) {
     ""
   );
 }
+
+function normalizeFurnitureImageUrl(value) {
+  if (!value || typeof value !== "string") return "";
+
+  const trimmed = value.trim();
+
+  if (!trimmed) return "";
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+
+  return new URL(
+    trimmed.replace(/^\/+/, ""),
+    FURNITURE_IMAGE_BASE_URL,
+  ).toString();
+}
 function parseReason(responseData) {
   const parsedData = parseResponseData(responseData);
 
@@ -325,6 +342,7 @@ function parseSelectedFurnitures(responseData) {
       category: item.category || "",
       price: item.price ?? item.price_won ?? item.cost ?? null,
       productUrl: item.product_url || item.url || item.link || "",
+      imageUrl: normalizeFurnitureImageUrl(getFurnitureImageUrl(item)),
     }));
 }
 
@@ -959,9 +977,19 @@ export default function App() {
                 <div className="furniture-result-list">
                   {resultFurnitures.map((item) => (
                     <article className="furniture-result-item" key={item.id}>
-                      <div>
-                        <strong>{item.name}</strong>
-                        <span>{formatPrice(item.price)}</span>
+                      <div className="furniture-result-main">
+                        {item.imageUrl ? (
+                          <img
+                            className="furniture-result-thumb"
+                            src={item.imageUrl}
+                            alt=""
+                            loading="lazy"
+                          />
+                        ) : null}
+                        <div className="furniture-result-info">
+                          <strong>{item.name}</strong>
+                          <span>{formatPrice(item.price)}</span>
+                        </div>
                       </div>
                       {item.productUrl ? (
                         <a

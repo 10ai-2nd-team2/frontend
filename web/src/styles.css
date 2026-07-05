@@ -523,12 +523,36 @@ input[type="radio"] {
   background: transparent;
 }
 
+.furniture-result-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.furniture-result-thumb {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  object-fit: cover;
+  background: #fffaf2;
+  box-shadow: 0 8px 18px rgba(94, 54, 23, 0.08);
+}
+
+.furniture-result-info {
+  min-width: 0;
+}
+
 .furniture-result-item strong {
   display: block;
   margin-bottom: 4px;
   color: var(--text);
   font-size: 14px;
   line-height: 1.35;
+  white-space: normal;
 }
 
 .furniture-result-item span {
@@ -587,6 +611,15 @@ input[type="radio"] {
   .furniture-result-item {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .furniture-result-main {
+    width: 100%;
+  }
+
+  .furniture-result-thumb {
+    width: 64px;
+    height: 64px;
   }
 }
 
