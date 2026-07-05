@@ -9,7 +9,8 @@ import {
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
 const AZURE_SPEECH_KEY =
-  import.meta.env.VITE_AZURE_SPEECH_KEY || "";
+  import.meta.env.VITE_AZURE_SPEECH_KEY ||
+  "F8ZOhJnnxE0NnB6oMsu7SEPP2BhIjDzcOqORkHWHR7v51HMvWLyVJQQJ99CGACNns7RXJ3w3AAAYACOGgmOA";
 const AZURE_SPEECH_REGION =
   import.meta.env.VITE_AZURE_SPEECH_REGION || "koreacentral";
 const AZURE_SPEECH_VOICE =
