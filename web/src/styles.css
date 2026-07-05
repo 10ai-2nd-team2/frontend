@@ -1101,3 +1101,58 @@ input[type="radio"] {
     border-radius: 14px !important;
   }
 }
+
+/* Fixed fullscreen 3D viewer */
+.room-view-lightbox {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(14px, 3vw, 44px) !important;
+  background: rgba(30, 20, 12, 0.78) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.room-view-lightbox-content {
+  position: relative !important;
+  width: min(96vw, 1440px) !important;
+  height: min(92vh, 920px) !important;
+  min-height: 560px !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  background: #fffaf2 !important;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42) !important;
+}
+
+.room-view-stage {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 560px !important;
+  background: linear-gradient(135deg, #fffaf2, #efe0ce) !important;
+}
+
+.room-view-stage canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 640px) {
+  .room-view-lightbox {
+    padding: 10px !important;
+  }
+
+  .room-view-lightbox-content {
+    width: 98vw !important;
+    height: 88vh !important;
+    min-height: 420px !important;
+    border-radius: 14px !important;
+  }
+
+  .room-view-stage {
+    min-height: 420px !important;
+  }
+}
