@@ -1,4 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import RoomView from "./RoomView.jsx";
 
 import SplashScreen from "./components/SplashScreen/SplashScreen.jsx";
 import {
@@ -353,6 +354,44 @@ function parseSelectedFurnitures(responseData) {
     }));
 }
 
+
+function parseScene(responseData) {
+  const parsedData = parseResponseData(responseData);
+
+  if (!parsedData || typeof parsedData !== "object") {
+    return null;
+  }
+
+  const scene = parsedData.scene;
+
+  if (!scene || typeof scene !== "object") {
+    return null;
+  }
+
+  if (!scene.room || typeof scene.room !== "object") {
+    return null;
+  }
+
+  const furniture = Array.isArray(scene.furniture) ? scene.furniture : [];
+
+  return {
+    room: {
+      width: Number(scene.room.width) || 0,
+      depth: Number(scene.room.depth) || 0,
+      height: Number(scene.room.height) || 2.4,
+    },
+    furniture: furniture
+      .filter((item) => item && typeof item === "object" && item.glb_url)
+      .map((item) => ({
+        name: item.name || "furniture",
+        glb_url: item.glb_url,
+        position: Array.isArray(item.position) ? item.position : [0, 0, 0],
+        rotation_deg: Number(item.rotation_deg) || 0,
+        size_m: Array.isArray(item.size_m) ? item.size_m : [],
+      })),
+  };
+}
+
 function formatPrice(value) {
   if (value === null || value === undefined || value === "")
     return "가격 정보 없음";
@@ -413,6 +452,8 @@ export default function App() {
   const [resultImageUrl, setResultImageUrl] = useState("");
   const [resultReason, setResultReason] = useState("");
   const [resultFurnitures, setResultFurnitures] = useState([]);
+  const [resultScene, setResultScene] = useState(null);
+  const [isRoomViewOpen, setIsRoomViewOpen] = useState(false);
   const [isResultExpanded, setIsResultExpanded] = useState(false);
   const [loadingStepIndex, setLoadingStepIndex] = useState(0);
   const [isTtsLoading, setIsTtsLoading] = useState(false);
@@ -647,6 +688,8 @@ export default function App() {
     setResultImageUrl("");
     setResultReason("");
     setResultFurnitures([]);
+    setResultScene(null);
+    setIsRoomViewOpen(false);
     setIsResultExpanded(false);
 
     if (!roomImage) {
@@ -709,10 +752,13 @@ export default function App() {
       const resultSrc = parseResult(responseData);
       const reasonText = parseReason(responseData);
       const selectedFurnitures = parseSelectedFurnitures(responseData);
+      const sceneData = parseScene(responseData);
 
       setResultImageUrl(resultSrc);
       setResultReason(reasonText);
       setResultFurnitures(selectedFurnitures);
+      setResultScene(sceneData);
+      setIsRoomViewOpen(false);
       setIsResultExpanded(false);
       setStatus({ message: T.done, type: "success" });
     } catch (error) {
@@ -763,6 +809,8 @@ export default function App() {
                 setResultImageUrl("");
                 setResultReason("");
                 setResultFurnitures([]);
+                setResultScene(null);
+                setIsRoomViewOpen(false);
                 setIsResultExpanded(false);
               }}
             />
@@ -931,6 +979,16 @@ export default function App() {
               <h3 className="preview-title">{T.resultTitle}</h3>
               {resultImageUrl ? (
                 <div className="result-actions">
+                  {resultScene ? (
+                    <button
+                      className="view-3d-button"
+                      type="button"
+                      onClick={() => setIsRoomViewOpen((prev) => !prev)}
+                      aria-pressed={isRoomViewOpen}
+                    >
+                      {isRoomViewOpen ? "2D 보기" : "3D 보기"}
+                    </button>
+                  ) : null}
                   <button
                     className="view-large-button"
                     type="button"
@@ -946,22 +1004,24 @@ export default function App() {
               ) : null}
             </div>
             <div
-              className={`preview-box result-preview ${resultImageUrl ? "has-image is-clickable" : ""} ${isSubmitting ? "is-loading" : ""}`}
-              role={resultImageUrl ? "button" : undefined}
-              tabIndex={resultImageUrl ? 0 : undefined}
-              title={resultImageUrl ? "이미지를 크게 보기" : undefined}
+              className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""} ${resultImageUrl && !isRoomViewOpen ? "is-clickable" : ""} ${isRoomViewOpen ? "is-3d-view" : ""} ${isSubmitting ? "is-loading" : ""}`}
+              role={resultImageUrl && !isRoomViewOpen ? "button" : undefined}
+              tabIndex={resultImageUrl && !isRoomViewOpen ? 0 : undefined}
+              title={resultImageUrl && !isRoomViewOpen ? "이미지를 크게 보기" : undefined}
               onClick={() => {
-                if (resultImageUrl) setIsResultExpanded(true);
+                if (resultImageUrl && !isRoomViewOpen) setIsResultExpanded(true);
               }}
               onKeyDown={(event) => {
-                if (!resultImageUrl) return;
+                if (!resultImageUrl || isRoomViewOpen) return;
                 if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   setIsResultExpanded(true);
                 }
               }}
             >
-              {resultImageUrl ? (
+              {isRoomViewOpen && resultScene ? (
+                <RoomView scene={resultScene} />
+              ) : resultImageUrl ? (
                 <img src={resultImageUrl} alt={T.resultAlt} />
               ) : null}
               {isSubmitting ? (
