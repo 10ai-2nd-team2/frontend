@@ -1,4 +1,4 @@
-﻿import React, { Suspense, useMemo } from "react";
+import React, { Suspense, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF, Environment } from "@react-three/drei";
 
