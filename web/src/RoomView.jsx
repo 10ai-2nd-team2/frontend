@@ -9,9 +9,18 @@ function Furniture({ item }) {
   const [x = 0, y = 0, z = 0] = item.position || [0, 0, 0];
   const rotY = ((item.rotation_deg || 0) * Math.PI) / 180;
 
+  // GLB 실제 bbox → 바닥이 y=0에 오도록, xz 중심을 원점에 맞춤
+  const { offset } = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(cloned);
+    const center = box.getCenter(new THREE.Vector3());
+    return {
+      offset: [-center.x, -box.min.y, -center.z], // xz 중심, y 바닥
+    };
+  }, [cloned]);
+
   return (
     <group position={[x, y, z]} rotation={[0, rotY, 0]}>
-      <primitive object={cloned} />
+      <primitive object={cloned} position={offset} />
     </group>
   );
 }
@@ -22,7 +31,11 @@ function Room({ width, depth, height }) {
 
   return (
     <group>
-      <mesh position={[cx, 0, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh
+        position={[cx, 0, cz]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+      >
         <planeGeometry args={[width, depth]} />
         <meshStandardMaterial color="#e8e0d5" />
       </mesh>
@@ -32,12 +45,20 @@ function Room({ width, depth, height }) {
         <meshStandardMaterial color="#f5f5f2" />
       </mesh>
 
-      <mesh position={[0, height / 2, cz]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+      <mesh
+        position={[0, height / 2, cz]}
+        rotation={[0, Math.PI / 2, 0]}
+        receiveShadow
+      >
         <planeGeometry args={[depth, height]} />
         <meshStandardMaterial color="#eeeee9" />
       </mesh>
 
-      <mesh position={[width, height / 2, cz]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
+      <mesh
+        position={[width, height / 2, cz]}
+        rotation={[0, -Math.PI / 2, 0]}
+        receiveShadow
+      >
         <planeGeometry args={[depth, height]} />
         <meshStandardMaterial color="#eeeee9" />
       </mesh>
@@ -77,7 +98,10 @@ export default function RoomView({ scene }) {
           <Room width={room.width} depth={room.depth} height={room.height} />
 
           {furniture.map((item, index) => (
-            <Furniture key={`${item.name || "furniture"}-${index}`} item={item} />
+            <Furniture
+              key={`${item.name || "furniture"}-${index}`}
+              item={item}
+            />
           ))}
 
           <Environment preset="apartment" />
