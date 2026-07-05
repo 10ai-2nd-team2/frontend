@@ -25,11 +25,26 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    "Pretendard",
+    "Noto Sans KR",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at 14% 8%, rgba(255, 238, 216, 0.56), transparent 28rem),
-    radial-gradient(circle at 88% 18%, rgba(15, 89, 98, 0.10), transparent 26rem),
+    radial-gradient(
+      circle at 14% 8%,
+      rgba(255, 238, 216, 0.56),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at 88% 18%,
+      rgba(15, 89, 98, 0.1),
+      transparent 26rem
+    ),
     linear-gradient(135deg, #fffaf2 0%, #f6eadc 48%, #efe0ce 100%);
 }
 
@@ -50,7 +65,7 @@ body::before {
   position: relative;
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 44px 0 64px;
+  padding: 28px 0 64px;
 }
 
 .hero {
@@ -195,8 +210,11 @@ input:focus {
   border: 1.5px dashed rgba(201, 106, 44, 0.48);
   border-radius: 20px;
   color: #9a4319;
-  background:
-    linear-gradient(180deg, rgba(255, 245, 231, 0.96), rgba(255, 252, 247, 0.98));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 245, 231, 0.96),
+    rgba(255, 252, 247, 0.98)
+  );
   font-weight: 850;
   cursor: pointer;
   transition: 0.18s ease;
@@ -320,7 +338,7 @@ input[type="radio"] {
 .primary-button:hover {
   background: linear-gradient(135deg, #c96a2c, #813514);
   transform: translateY(-1px);
-  box-shadow: 0 20px 38px rgba(154, 67, 25, 0.30);
+  box-shadow: 0 20px 38px rgba(154, 67, 25, 0.3);
 }
 
 .primary-button:disabled {
@@ -353,8 +371,11 @@ input[type="radio"] {
   overflow: hidden;
   border: 1px dashed #d6b99b;
   border-radius: 22px;
-  background:
-    linear-gradient(135deg, rgba(255, 250, 242, 0.95), rgba(247, 239, 228, 0.7));
+  background: linear-gradient(
+    135deg,
+    rgba(255, 250, 242, 0.95),
+    rgba(247, 239, 228, 0.7)
+  );
 }
 
 .preview-box img {
@@ -451,7 +472,10 @@ input[type="radio"] {
   font-weight: 900;
   text-decoration: none;
   box-shadow: 0 10px 22px rgba(154, 67, 25, 0.22);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
   white-space: nowrap;
   margin-left: auto;
 }
@@ -582,7 +606,7 @@ input[type="radio"] {
   background: #fed7aa;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .layout {
     grid-template-columns: 1fr;
   }
@@ -623,8 +647,6 @@ input[type="radio"] {
   }
 }
 
-
-
 .reason-header {
   display: flex;
   align-items: center;
@@ -636,9 +658,6 @@ input[type="radio"] {
 .reason-header h4 {
   margin: 0;
 }
-
-
-
 
 .tts-actions {
   display: flex;
@@ -658,7 +677,9 @@ input[type="radio"] {
   font-size: 14px;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(154, 67, 25, 0.18);
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .tts-button:hover {
