@@ -8,6 +8,23 @@ import {
 } from "./app/initializeApp.js";
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
+const AZURE_SPEECH_KEY =
+  import.meta.env.VITE_AZURE_SPEECH_KEY || "";
+const AZURE_SPEECH_REGION =
+  import.meta.env.VITE_AZURE_SPEECH_REGION || "koreacentral";
+const AZURE_SPEECH_VOICE =
+  import.meta.env.VITE_AZURE_SPEECH_VOICE || "ko-KR-SunHiNeural";
+const AZURE_TTS_ENDPOINT = `https://${AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`;
+
+function buildAzureSsml(text) {
+  const safeText = String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  return `<speak version='1.0' xml:lang='ko-KR'><voice xml:lang='ko-KR' xml:gender='Female' name='${AZURE_SPEECH_VOICE}'>${safeText}</voice></speak>`;
+}
+
 const T = {
   bed: "\uce68\ub300",
   sofaTable: "\uc18c\ud30c \ud14c\uc774\ube14",
@@ -372,7 +389,10 @@ export default function App() {
   const [resultFurnitures, setResultFurnitures] = useState([]);
   const [isResultExpanded, setIsResultExpanded] = useState(false);
   const [loadingStepIndex, setLoadingStepIndex] = useState(0);
+  const [isTtsLoading, setIsTtsLoading] = useState(false);
+  const [isTtsPlaying, setIsTtsPlaying] = useState(false);
   const previewPanelRef = useRef(null);
+  const ttsAbortRef = useRef(null);
 
   useEffect(() => {
     if (!isSplashReady) return undefined;
@@ -415,6 +435,11 @@ export default function App() {
   }, [previewUrl]);
   useEffect(() => {
     return () => {
+      if (ttsAbortRef.current) {
+        ttsAbortRef.current.abort();
+        ttsAbortRef.current = null;
+      }
+
       const audio = window.__holmesTtsAudio;
       if (audio) {
         audio.pause();
@@ -471,6 +496,10 @@ export default function App() {
       return;
     }
 
+    if (isTtsLoading || isTtsPlaying) {
+      return;
+    }
+
     const cleanText = resultReason
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
@@ -483,26 +512,33 @@ export default function App() {
       return;
     }
 
-    try {
-      handleStopSpeak();
+    if (!AZURE_SPEECH_KEY) {
+      alert("음성 재생 설정이 없습니다. VITE_AZURE_SPEECH_KEY를 확인해주세요.");
+      return;
+    }
 
-      const response = await fetch(
-        "https://gong-gan.koreacentral.cloudapp.azure.com/api/tts",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            text: cleanText,
-            voice: "ko-KR-SunHiNeural",
-          }),
+    try {
+      handleStopSpeak(false);
+
+      const controller = new AbortController();
+      ttsAbortRef.current = controller;
+      setIsTtsLoading(true);
+
+      const response = await fetch(AZURE_TTS_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
+          "Content-Type": "application/ssml+xml",
+          "X-Microsoft-OutputFormat": "audio-16khz-128kbitrate-mono-mp3",
+          "User-Agent": "chewojwo-holmes-web",
         },
-      );
+        body: buildAzureSsml(cleanText),
+        signal: controller.signal,
+      });
 
       if (!response.ok) {
         const message = await response.text();
-        throw new Error(`TTS 실패: ${response.status} ${message}`);
+        throw new Error(`Azure TTS 실패: ${response.status} ${message}`);
       }
 
       const audioBlob = await response.blob();
@@ -516,16 +552,41 @@ export default function App() {
         URL.revokeObjectURL(audioUrl);
         window.__holmesTtsAudioUrl = null;
         window.__holmesTtsAudio = null;
+        setIsTtsPlaying(false);
+        setIsTtsLoading(false);
       };
+
+      audio.onerror = () => {
+        URL.revokeObjectURL(audioUrl);
+        window.__holmesTtsAudioUrl = null;
+        window.__holmesTtsAudio = null;
+        setIsTtsPlaying(false);
+        setIsTtsLoading(false);
+      };
+
+      setIsTtsLoading(false);
+      setIsTtsPlaying(true);
+      ttsAbortRef.current = null;
 
       await audio.play();
     } catch (error) {
-      console.error(error);
-      alert(error.message || "음성 재생 중 오류가 발생했습니다.");
+      if (error.name !== "AbortError") {
+        console.error(error);
+        alert(error.message || "음성 재생 중 오류가 발생했습니다.");
+      }
+
+      setIsTtsLoading(false);
+      setIsTtsPlaying(false);
+      ttsAbortRef.current = null;
     }
   }
 
-  function handleStopSpeak() {
+  function handleStopSpeak(showAlert = false) {
+    if (ttsAbortRef.current) {
+      ttsAbortRef.current.abort();
+      ttsAbortRef.current = null;
+    }
+
     const audio = window.__holmesTtsAudio;
 
     if (audio) {
@@ -539,7 +600,14 @@ export default function App() {
 
     window.__holmesTtsAudio = null;
     window.__holmesTtsAudioUrl = null;
+    setIsTtsLoading(false);
+    setIsTtsPlaying(false);
+
+    if (showAlert) {
+      alert("음성 재생을 정지했습니다.");
+    }
   }
+
   function updateFurnitureSelection(key, value) {
     setSelections((prev) => ({
       ...prev,
@@ -549,7 +617,7 @@ export default function App() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    handleStopSpeak();
+    handleStopSpeak(false);
     setResultImageUrl("");
     setResultReason("");
     setResultFurnitures([]);
@@ -664,7 +732,7 @@ export default function App() {
               accept="image/*"
               required
               onChange={(event) => {
-                handleStopSpeak();
+                handleStopSpeak(false);
                 setRoomImage(event.target.files?.[0] || null);
                 setResultImageUrl("");
                 setResultReason("");
@@ -918,15 +986,17 @@ export default function App() {
                       type="button"
                       className="tts-button"
                       onClick={handleSpeakReason}
+                      disabled={isTtsLoading || isTtsPlaying || !resultReason}
                     >
-                      🔊 읽어주기
+                      {isTtsLoading ? "음성 생성 중..." : isTtsPlaying ? "재생 중..." : "🔊 읽어주기"}
                     </button>
                     <button
                       type="button"
                       className="tts-button secondary"
-                      onClick={handleStopSpeak}
+                      onClick={() => handleStopSpeak(true)}
+                      disabled={!isTtsLoading && !isTtsPlaying}
                     >
-                      정지
+                      ⏹ 정지
                     </button>
                   </div>
                 </div>
