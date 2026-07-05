@@ -11,12 +11,11 @@ import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
-const AZURE_SPEECH_KEY = import.meta.env.VITE_AZURE_SPEECH_KEY || "";
+const AZURE_SPEECH_KEY =
+  "F8ZOhJnnxE0NnB6oMsu7SEPP2BhIjDzcOqORkHWHR7v51HMvWLyVJQQJ99CGACNns7RXJ3w3AAAYACOGgmOA";
 console.log(AZURE_SPEECH_KEY);
-const AZURE_SPEECH_REGION =
-  import.meta.env.VITE_AZURE_SPEECH_REGION || "koreacentral";
-const AZURE_SPEECH_VOICE =
-  import.meta.env.VITE_AZURE_SPEECH_VOICE || "ko-KR-SunHiNeural";
+const AZURE_SPEECH_REGION = "koreacentral";
+const AZURE_SPEECH_VOICE = "ko-KR-SunHiNeural";
 const AZURE_TTS_ENDPOINT = `https://${AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`;
 
 function buildAzureSsml(text) {
