@@ -367,7 +367,7 @@ input[type="radio"] {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 290px;
+  min-height: 320px;
   overflow: hidden;
   border: 1px dashed #d6b99b;
   border-radius: 22px;
@@ -606,7 +606,7 @@ input[type="radio"] {
   background: #fed7aa;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
   }
