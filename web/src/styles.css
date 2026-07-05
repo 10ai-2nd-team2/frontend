@@ -1156,3 +1156,73 @@ input[type="radio"] {
     min-height: 420px !important;
   }
 }
+
+/* Fixed fullscreen GLB 3D viewer */
+.room-view-lightbox {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  padding: clamp(12px, 2vw, 32px) !important;
+  background: rgba(30, 20, 12, 0.78) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.room-view-lightbox-content {
+  position: relative !important;
+  width: min(98vw, 1500px) !important;
+  height: min(94vh, 940px) !important;
+  min-height: 620px !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  background: #fffaf2 !important;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42) !important;
+}
+
+.room-view-stage {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 620px !important;
+  background: linear-gradient(135deg, #fffaf2, #efe0ce) !important;
+}
+
+.room-view-stage canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.room-view-loading {
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: #3a2418;
+  background: rgba(255, 250, 242, 0.92);
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .room-view-lightbox {
+    padding: 8px !important;
+  }
+
+  .room-view-lightbox-content {
+    width: 98vw !important;
+    height: 90vh !important;
+    min-height: 420px !important;
+    border-radius: 14px !important;
+  }
+
+  .room-view-stage {
+    min-height: 420px !important;
+  }
+}
