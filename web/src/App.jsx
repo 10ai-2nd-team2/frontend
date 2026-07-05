@@ -11,9 +11,8 @@ import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
-const AZURE_SPEECH_KEY =
-  import.meta.env.VITE_AZURE_SPEECH_KEY || "";
-  console.log(AZURE_SPEECH_KEY) 
+const AZURE_SPEECH_KEY = import.meta.env.VITE_AZURE_SPEECH_KEY || "";
+console.log(AZURE_SPEECH_KEY);
 const AZURE_SPEECH_REGION =
   import.meta.env.VITE_AZURE_SPEECH_REGION || "koreacentral";
 const AZURE_SPEECH_VOICE =
@@ -354,7 +353,6 @@ function parseSelectedFurnitures(responseData) {
       imageUrl: normalizeFurnitureImageUrl(getFurnitureImageUrl(item)),
     }));
 }
-
 
 function parseScene(responseData) {
   const parsedData = parseResponseData(responseData);
@@ -1008,9 +1006,14 @@ export default function App() {
               className={`preview-box result-preview ${resultImageUrl ? "has-image" : ""} ${resultImageUrl && !isRoomViewOpen ? "is-clickable" : ""} ${isRoomViewOpen ? "is-3d-view" : ""} ${isSubmitting ? "is-loading" : ""}`}
               role={resultImageUrl && !isRoomViewOpen ? "button" : undefined}
               tabIndex={resultImageUrl && !isRoomViewOpen ? 0 : undefined}
-              title={resultImageUrl && !isRoomViewOpen ? "이미지를 크게 보기" : undefined}
+              title={
+                resultImageUrl && !isRoomViewOpen
+                  ? "이미지를 크게 보기"
+                  : undefined
+              }
               onClick={() => {
-                if (resultImageUrl && !isRoomViewOpen) setIsResultExpanded(true);
+                if (resultImageUrl && !isRoomViewOpen)
+                  setIsResultExpanded(true);
               }}
               onKeyDown={(event) => {
                 if (!resultImageUrl || isRoomViewOpen) return;
@@ -1085,7 +1088,11 @@ export default function App() {
                       onClick={handleSpeakReason}
                       disabled={isTtsLoading || isTtsPlaying || !resultReason}
                     >
-                      {isTtsLoading ? "음성 생성 중..." : isTtsPlaying ? "재생 중..." : "🔊 읽어주기"}
+                      {isTtsLoading
+                        ? "음성 생성 중..."
+                        : isTtsPlaying
+                          ? "재생 중..."
+                          : "🔊 읽어주기"}
                     </button>
                     <button
                       type="button"
@@ -1110,7 +1117,7 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-label="3D 보기"
-          onClick={() => setIsRoomViewOpen(false)}
+          onClick={() => setIsRoomViewOpen(true)}
         >
           <button
             className="image-lightbox-close"
@@ -1160,6 +1167,3 @@ export default function App() {
     </main>
   );
 }
-
-
-
