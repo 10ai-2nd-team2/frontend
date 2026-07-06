@@ -243,7 +243,6 @@ input:focus {
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
 }
 
 .field-group {
