@@ -660,9 +660,10 @@ export default function App() {
           } catch (e) {}
         }
 
+        const rawPath = uriResult.uri.replace("file://", "");
         await NativeAudio.preload({
           assetId: assetId,
-          assetPath: uriResult.uri, // file:///... 경로
+          assetPath: rawPath, // file:///... 경로
           audioChannelNum: 1,
           isUrl: true,
         });
