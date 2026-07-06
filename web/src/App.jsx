@@ -651,7 +651,7 @@ export default function App() {
           path: fileName,
           directory: Directory.Cache,
         });
-        alert("[TTS] 저장 파일 크기:", stat.size);
+        alert("[TTS] 저장 파일 크기: " + stat.size);
 
         const uriResult = await Filesystem.getUri({
           path: fileName,
