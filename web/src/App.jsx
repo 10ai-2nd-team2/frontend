@@ -660,11 +660,13 @@ export default function App() {
             } catch (e) {}
           }
 
-          alert("A. preload 시작\n" + uriResult.uri);
+          const playUrl = Capacitor.convertFileSrc(uriResult.uri);
+
+          alert("A. preload 시작\n" + playUrl);
 
           await NativeAudio.preload({
             assetId: assetId,
-            assetPath: uriResult.uri, // file:// 경로 그대로
+            assetPath: playUrl, // convertFileSrc로 감싼 http://localhost 경로
             audioChannelNum: 1,
             isUrl: true,
           });
