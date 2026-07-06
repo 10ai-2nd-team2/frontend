@@ -1264,7 +1264,7 @@ export default function App() {
               setIsResultExpanded(false);
             }}
           >
-            ×x
+            ×
           </button>
           <img
             src={resultImageUrl}
