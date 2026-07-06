@@ -621,25 +621,24 @@ export default function App() {
           ? audioBlob
           : new Blob([audioBlob], { type: "audio/mpeg" });
 
-      // 앱 웹뷰 호환: base64 data URI
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("오디오 데이터 변환 실패"));
-        reader.readAsDataURL(typedBlob);
-      });
+      // Capacitor 웹뷰 호환: blob URL 사용 (data URI 대신)
+      const audioUrl = URL.createObjectURL(typedBlob);
 
       const audio = new Audio();
       audio.preload = "auto";
       audio.setAttribute("playsinline", "true");
       audio.setAttribute("webkit-playsinline", "true");
-      audio.src = dataUrl;
+      audio.src = audioUrl;
 
       window.__holmesTtsAudio = audio;
-      window.__holmesTtsAudioUrl = null;
+      window.__holmesTtsAudioUrl = audioUrl;
 
       audio.onended = () => {
+        if (window.__holmesTtsAudioUrl) {
+          URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+        }
         window.__holmesTtsAudio = null;
+        window.__holmesTtsAudioUrl = null;
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
       };
@@ -647,7 +646,11 @@ export default function App() {
       audio.onerror = () => {
         const err = audio.error;
         console.error("audio error:", err && err.code, err && err.message);
+        if (window.__holmesTtsAudioUrl) {
+          URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+        }
         window.__holmesTtsAudio = null;
+        window.__holmesTtsAudioUrl = null;
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
         alert("음성 재생에 실패했습니다. code=" + (err ? err.code : "unknown"));
