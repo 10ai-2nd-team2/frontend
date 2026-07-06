@@ -8,6 +8,9 @@ import {
   waitForSplashPaint,
 } from "./app/initializeApp.js";
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
+import { Capacitor } from "@capacitor/core";
+import { Directory, Filesystem } from "@capacitor/filesystem";
+import { NativeAudio } from "@capgo/native-audio";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -22,6 +25,24 @@ function buildApiUrl(path) {
   }
 
   return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      resolve(dataUrl.slice(dataUrl.indexOf(",") + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function getImageExtension(contentType) {
+  if (contentType.includes("png")) return "png";
+  if (contentType.includes("webp")) return "webp";
+  return "jpg";
 }
 
 const T = {
@@ -554,13 +575,8 @@ export default function App() {
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
   async function handleSpeakReason() {
-    if (!resultReason) {
-      return;
-    }
-
-    if (isTtsLoading || isTtsPlaying) {
-      return;
-    }
+    if (!resultReason) return;
+    if (isTtsLoading || isTtsPlaying) return;
 
     const cleanText = resultReason
       .replace(/```[a-zA-Z]*/g, "")
@@ -570,9 +586,7 @@ export default function App() {
       .replace(/`([^`]+)`/g, "$1")
       .trim();
 
-    if (!cleanText) {
-      return;
-    }
+    if (!cleanText) return;
 
     try {
       handleStopSpeak(false);
@@ -583,10 +597,11 @@ export default function App() {
 
       const response = await fetch(buildApiUrl("/api/tts"), {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ text: cleanText }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: cleanText,
+          voice: "ko-KR-SunHiNeural",
+        }),
         signal: controller.signal,
       });
 
@@ -608,26 +623,90 @@ export default function App() {
       }
 
       const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
+      const typedBlob =
+        audioBlob.type && audioBlob.type.startsWith("audio")
+          ? audioBlob
+          : new Blob([audioBlob], { type: "audio/mpeg" });
 
-      window.__holmesTtsAudioUrl = audioUrl;
+      // ============================================================
+      // 앱 (Capacitor): 파일 저장 후 NativeAudio로 재생
+      // ============================================================
+      if (Capacitor.isNativePlatform()) {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = reader.result;
+            const comma = result.indexOf(",");
+            resolve(comma >= 0 ? result.slice(comma + 1) : result);
+          };
+          reader.onerror = () => reject(new Error("오디오 변환 실패"));
+          reader.readAsDataURL(typedBlob);
+        });
+
+        const fileName = `tts_${Date.now()}.mp3`;
+        await Filesystem.writeFile({
+          path: fileName,
+          data: base64,
+          directory: Directory.Cache,
+        });
+
+        const uriResult = await Filesystem.getUri({
+          path: fileName,
+          directory: Directory.Cache,
+        });
+
+        setIsTtsLoading(false);
+        setIsTtsPlaying(true);
+        ttsAbortRef.current = null;
+
+        const playUrl = Capacitor.convertFileSrc(uriResult.uri);
+
+        const { assetId } = await NativeAudio.playOnce({
+          assetPath: playUrl, // http://localhost/_capacitor_file_/...
+          isUrl: true,
+          deleteAfterPlay: false, // http url이라 자동삭제 안 되니 false
+          autoPlay: true,
+        });
+
+        window.__holmesTtsAssetId = assetId;
+        return;
+      }
+
+      // ============================================================
+      // 웹 (브라우저): blob URL + <audio>
+      // ============================================================
+      const audioSrc = URL.createObjectURL(typedBlob);
+
+      const audio = new Audio();
+      audio.preload = "auto";
+      audio.setAttribute("playsinline", "true");
+      audio.setAttribute("webkit-playsinline", "true");
+      audio.src = audioSrc;
+
       window.__holmesTtsAudio = audio;
+      window.__holmesTtsAudioUrl = audioSrc;
+
+      const cleanup = () => {
+        if (window.__holmesTtsAudioUrl) {
+          URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+        }
+        window.__holmesTtsAudio = null;
+        window.__holmesTtsAudioUrl = null;
+      };
 
       audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        window.__holmesTtsAudioUrl = null;
-        window.__holmesTtsAudio = null;
+        cleanup();
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
       };
 
       audio.onerror = () => {
-        URL.revokeObjectURL(audioUrl);
-        window.__holmesTtsAudioUrl = null;
-        window.__holmesTtsAudio = null;
+        const err = audio.error;
+        console.error("audio error:", err && err.code, err && err.message);
+        cleanup();
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
+        alert("음성 재생에 실패했습니다. code=" + (err ? err.code : "unknown"));
       };
 
       setIsTtsLoading(false);
@@ -640,7 +719,6 @@ export default function App() {
         console.error(error);
         alert(error.message || "음성 재생 중 오류가 발생했습니다.");
       }
-
       setIsTtsLoading(false);
       setIsTtsPlaying(false);
       ttsAbortRef.current = null;
@@ -653,24 +731,78 @@ export default function App() {
       ttsAbortRef.current = null;
     }
 
-    const audio = window.__holmesTtsAudio;
+    // 재생 종료 예약 타이머 정리
+    if (window.__holmesTtsEndTimer) {
+      clearTimeout(window.__holmesTtsEndTimer);
+      window.__holmesTtsEndTimer = null;
+    }
 
+    // 앱: NativeAudio 정지
+    if (window.__holmesTtsAssetId) {
+      NativeAudio.stop({ assetId: window.__holmesTtsAssetId }).catch(() => {});
+    }
+
+    // 웹: <audio> 정지
+    const audio = window.__holmesTtsAudio;
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
     }
-
     if (window.__holmesTtsAudioUrl) {
       URL.revokeObjectURL(window.__holmesTtsAudioUrl);
     }
 
+    // 파일/asset 정리
+    if (window.__holmesTtsCleanupFile) {
+      window.__holmesTtsCleanupFile();
+    }
+
     window.__holmesTtsAudio = null;
     window.__holmesTtsAudioUrl = null;
+    window.__holmesTtsCleanupFile = null;
+    window.__holmesTtsAssetId = null;
     setIsTtsLoading(false);
     setIsTtsPlaying(false);
 
-    if (showAlert) {
-      alert("음성 재생을 정지했습니다.");
+    if (showAlert) alert("음성 재생을 정지했습니다.");
+  }
+
+  async function handleDownloadImage() {
+    if (!resultImageUrl) return;
+
+    try {
+      const response = await fetch(resultImageUrl);
+      if (!response.ok) {
+        throw new Error(`이미지 요청 실패: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const extension = getImageExtension(blob.type);
+      const fileName = `합성결과-${Date.now()}.${extension}`;
+
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = await blobToBase64(blob);
+        await Filesystem.writeFile({
+          path: `채워줘홈즈/${fileName}`,
+          data: base64Data,
+          directory: Directory.Documents,
+          recursive: true,
+        });
+        alert(`이미지를 문서/채워줘홈즈/${fileName}에 저장했습니다.`);
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      console.error("이미지 다운로드에 실패했습니다.", error);
+      alert(error.message || "이미지 다운로드에 실패했습니다.");
     }
   }
 
@@ -731,13 +863,10 @@ export default function App() {
     }, 80);
 
     try {
-      const response = await fetch(
-        buildApiUrl("/api/style-room"),
-        {
-          method: "POST",
-          body: formData,
-        },
-      );
+      const response = await fetch(buildApiUrl("/api/style-room"), {
+        method: "POST",
+        body: formData,
+      });
 
       if (!response.ok) {
         const message = await response.text();
@@ -851,7 +980,7 @@ export default function App() {
             </label>
           </div>
 
-          <div className="grid-2 option-grid">
+          <div className="grid-2 option-grid custom">
             <fieldset className="field-group">
               <legend>{T.brand}</legend>
               <div className="radio-row">
@@ -996,9 +1125,13 @@ export default function App() {
                   >
                     크게 보기
                   </button>
-                  <a className="download-button" href={resultImageUrl} download>
+                  <button
+                    className="download-button"
+                    type="button"
+                    onClick={handleDownloadImage}
+                  >
                     다운로드
-                  </a>
+                  </button>
                 </div>
               ) : null}
             </div>
