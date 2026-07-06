@@ -591,18 +591,15 @@ export default function App() {
       ttsAbortRef.current = controller;
       setIsTtsLoading(true);
 
-      const response = await fetch(
-        `${process.env.API_TARGET_BASE_URL}/api/tts`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: cleanText,
-            voice: "ko-KR-SunHiNeural",
-          }),
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch(`${"http://20.214.186.172:8000"}/api/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: cleanText,
+          voice: "ko-KR-SunHiNeural",
+        }),
+        signal: controller.signal,
+      });
 
       if (!response.ok) {
         let message = "";
