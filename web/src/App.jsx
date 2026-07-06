@@ -624,6 +624,7 @@ export default function App() {
       // ============================================================
       if (Capacitor.isNativePlatform()) {
         try {
+          // blob → base64
           const base64 = await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => {
@@ -635,6 +636,7 @@ export default function App() {
             reader.readAsDataURL(typedBlob);
           });
 
+          // 파일 저장
           const fileName = `tts_${Date.now()}.mp3`;
           await Filesystem.writeFile({
             path: fileName,
@@ -647,12 +649,19 @@ export default function App() {
             directory: Directory.Cache,
           });
 
-          const assetId = `tts_${Date.now()}`;
-
           const playUrl = Capacitor.convertFileSrc(uriResult.uri);
 
-          alert("A. playOnce 시작\nuri: " + playUrl);
+          // 이전 재생/파일 정리
+          if (window.__holmesTtsAssetId) {
+            try {
+              await NativeAudio.stop({ assetId: window.__holmesTtsAssetId });
+            } catch (e) {}
+            try {
+              await NativeAudio.unload({ assetId: window.__holmesTtsAssetId });
+            } catch (e) {}
+          }
 
+          // 재생 후 파일 삭제용 정리 함수
           window.__holmesTtsCleanupFile = async () => {
             try {
               await Filesystem.deleteFile({
@@ -666,6 +675,7 @@ export default function App() {
           setIsTtsPlaying(true);
           ttsAbortRef.current = null;
 
+          // playOnce: preload+play를 한 번에, autoPlay로 즉시 재생
           const { assetId } = await NativeAudio.playOnce({
             assetPath: playUrl,
             isUrl: true,
@@ -675,17 +685,19 @@ export default function App() {
 
           window.__holmesTtsAssetId = assetId;
 
-          // 재생 확인
+          // 500ms 뒤 실제 재생 여부 확인 (진단용, 확인 후 제거 가능)
           setTimeout(async () => {
             try {
               const p = await NativeAudio.isPlaying({ assetId });
-              alert("playOnce 후 isPlaying = " + JSON.stringify(p));
-            } catch (e) {}
+              alert("재생 확인 isPlaying = " + JSON.stringify(p));
+            } catch (e) {
+              alert("isPlaying 확인 에러: " + (e.message || e));
+            }
           }, 500);
 
           return;
         } catch (err) {
-          alert("!! 앱 재생 예외: " + (err.message || err));
+          alert("앱 재생 예외: " + (err.message || err));
           setIsTtsLoading(false);
           setIsTtsPlaying(false);
           ttsAbortRef.current = null;
