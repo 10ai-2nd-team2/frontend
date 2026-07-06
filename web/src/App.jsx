@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+﻿﻿import { useEffect, useMemo, useRef, useState } from "react";
 import RoomView from "./RoomView.jsx";
 
 import SplashScreen from "./components/SplashScreen/SplashScreen.jsx";
@@ -10,32 +10,18 @@ import {
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
+import { NativeAudio } from "@capgo/native-audio";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
-const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || "").replace(
-  /\/+$/,
-  "",
-);
-const NATIVE_API_BASE_URL = String(
-  import.meta.env.VITE_NATIVE_API_BASE_URL ||
-    "https://nice-dune-074965000.7.azurestaticapps.net",
-).replace(/\/+$/, "");
-const LOCAL_API_BASE_URL_PATTERN =
-  /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;
 
-function buildApiUrl(path) {
-  const apiBaseUrl =
-    Capacitor.isNativePlatform() &&
-    (!API_BASE_URL || LOCAL_API_BASE_URL_PATTERN.test(API_BASE_URL))
-      ? NATIVE_API_BASE_URL
-      : API_BASE_URL;
+function buildAzureSsml(text) {
+  const safeText = String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 
-  if (!apiBaseUrl) {
-    return path;
-  }
-
-  return `${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+  return `<speak version='1.0' xml:lang='ko-KR'><voice xml:lang='ko-KR' xml:gender='Female' name='${AZURE_SPEECH_VOICE}'>${safeText}</voice></speak>`;
 }
 
 function blobToBase64(blob) {
@@ -529,7 +515,21 @@ export default function App() {
   }, [previewUrl]);
   useEffect(() => {
     return () => {
-      handleStopSpeak(false);
+      if (ttsAbortRef.current) {
+        ttsAbortRef.current.abort();
+        ttsAbortRef.current = null;
+      }
+
+      const audio = window.__holmesTtsAudio;
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      if (window.__holmesTtsAudioUrl) {
+        URL.revokeObjectURL(window.__holmesTtsAudioUrl);
+      }
+      window.__holmesTtsAudio = null;
+      window.__holmesTtsAudioUrl = null;
     };
   }, []);
 
@@ -571,6 +571,8 @@ export default function App() {
   const loadingMessage =
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
+  async function handleSpeakReason() {
+    if (!resultReason) return;
   async function handleSpeakReason(overrideText) {
     // 인자로 텍스트가 오면 그걸 쓰고, 없으면 resultReason 사용
     const sourceText =
@@ -581,6 +583,7 @@ export default function App() {
     if (!sourceText) return;
     if (isTtsLoading || isTtsPlaying) return;
 
+    const cleanText = resultReason
     const cleanText = sourceText
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
@@ -598,31 +601,28 @@ export default function App() {
       ttsAbortRef.current = controller;
       setIsTtsLoading(true);
 
-      const response = await fetch(buildApiUrl("/api/tts"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: cleanText,
-          voice: "ko-KR-SunHiNeural",
-        }),
-        signal: controller.signal,
-      });
+      const response = await fetch(
+        `${"https://gong-gan.koreacentral.cloudapp.azure.com"}/api/tts`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: cleanText,
+            voice: "ko-KR-SunHiNeural",
+          }),
+          signal: controller.signal,
+        },
+      );
 
       if (!response.ok) {
-        const contentType = response.headers.get("content-type") || "";
-        const message = contentType.includes("application/json")
-          ? JSON.stringify(await response.json())
-          : await response.text();
-        throw new Error(`TTS 실패: ${response.status} ${message}`);
-      }
-
-      const responseContentType = response.headers.get("content-type") || "";
-
-      if (!responseContentType.startsWith("audio/")) {
-        const message = await response.text();
-        throw new Error(
-          `TTS 응답이 오디오 형식이 아닙니다. (${responseContentType || "unknown"}) ${message}`.trim(),
-        );
+        let message = "";
+        try {
+          const data = await response.json();
+          message = data.detail || "";
+        } catch {
+          message = await response.text();
+        }
+        throw new Error(`음성 요청 실패: ${response.status} ${message}`);
       }
 
       const audioBlob = await response.blob();
@@ -743,7 +743,6 @@ export default function App() {
       audio.setAttribute("playsinline", "true");
       audio.setAttribute("webkit-playsinline", "true");
       audio.src = audioSrc;
-      audio.load();
 
       window.__holmesTtsAudio = audio;
       window.__holmesTtsAudioUrl = audioSrc;
@@ -793,20 +792,36 @@ export default function App() {
       ttsAbortRef.current = null;
     }
 
+    // 재생 종료 예약 타이머 정리
+    if (window.__holmesTtsEndTimer) {
+      clearTimeout(window.__holmesTtsEndTimer);
+      window.__holmesTtsEndTimer = null;
+    }
+
+    // 앱: NativeAudio 정지
+    if (window.__holmesTtsAssetId) {
+      NativeAudio.stop({ assetId: window.__holmesTtsAssetId }).catch(() => {});
+    }
+
+    // 웹: <audio> 정지
     const audio = window.__holmesTtsAudio;
     if (audio) {
-      audio.onended = null;
-      audio.onerror = null;
       audio.pause();
       audio.currentTime = 0;
     }
-
     if (window.__holmesTtsAudioUrl) {
       URL.revokeObjectURL(window.__holmesTtsAudioUrl);
     }
 
+    // 파일/asset 정리
+    if (window.__holmesTtsCleanupFile) {
+      window.__holmesTtsCleanupFile();
+    }
+
     window.__holmesTtsAudio = null;
     window.__holmesTtsAudioUrl = null;
+    window.__holmesTtsCleanupFile = null;
+    window.__holmesTtsAssetId = null;
     setIsTtsLoading(false);
     setIsTtsPlaying(false);
 
@@ -909,10 +924,13 @@ export default function App() {
     }, 80);
 
     try {
-      const response = await fetch(buildApiUrl("/api/style-room"), {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        "https://gong-gan.koreacentral.cloudapp.azure.com/api/style-room",
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       if (!response.ok) {
         const message = await response.text();
