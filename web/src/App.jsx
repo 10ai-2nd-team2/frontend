@@ -8,6 +8,8 @@ import {
   waitForSplashPaint,
 } from "./app/initializeApp.js";
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
+import { Capacitor } from "@capacitor/core";
+import { Directory, Filesystem } from "@capacitor/filesystem";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -24,6 +26,24 @@ function buildAzureSsml(text) {
     .replace(/>/g, "&gt;");
 
   return `<speak version='1.0' xml:lang='ko-KR'><voice xml:lang='ko-KR' xml:gender='Female' name='${AZURE_SPEECH_VOICE}'>${safeText}</voice></speak>`;
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      resolve(dataUrl.slice(dataUrl.indexOf(",") + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function getImageExtension(contentType) {
+  if (contentType.includes("png")) return "png";
+  if (contentType.includes("webp")) return "webp";
+  return "jpg";
 }
 
 const T = {
@@ -700,6 +720,45 @@ export default function App() {
     }
   }
 
+  async function handleDownloadImage() {
+    if (!resultImageUrl) return;
+
+    try {
+      const response = await fetch(resultImageUrl);
+      if (!response.ok) {
+        throw new Error(`이미지 요청 실패: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const extension = getImageExtension(blob.type);
+      const fileName = `합성결과-${Date.now()}.${extension}`;
+
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = await blobToBase64(blob);
+        await Filesystem.writeFile({
+          path: `채워줘홈즈/${fileName}`,
+          data: base64Data,
+          directory: Directory.Documents,
+          recursive: true,
+        });
+        alert(`이미지를 문서/채워줘홈즈/${fileName}에 저장했습니다.`);
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      console.error("이미지 다운로드에 실패했습니다.", error);
+      alert(error.message || "이미지 다운로드에 실패했습니다.");
+    }
+  }
+
   function updateFurnitureSelection(key, value) {
     setSelections((prev) => ({
       ...prev,
@@ -1022,9 +1081,13 @@ export default function App() {
                   >
                     크게 보기
                   </button>
-                  <a className="download-button" href={resultImageUrl} download>
+                  <button
+                    className="download-button"
+                    type="button"
+                    onClick={handleDownloadImage}
+                  >
                     다운로드
-                  </a>
+                  </button>
                 </div>
               ) : null}
             </div>
