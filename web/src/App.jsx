@@ -563,7 +563,6 @@ export default function App() {
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
   async function handleSpeakReason(overrideText) {
-    // 인자로 텍스트가 오면 그걸 쓰고, 없으면 resultReason 사용
     const sourceText =
       typeof overrideText === "string" && overrideText.trim()
         ? overrideText
@@ -582,15 +581,57 @@ export default function App() {
 
     if (!cleanText) return;
 
-    try {
-      handleStopSpeak(false);
+    handleStopSpeak(false);
 
+    // ============================================================
+    // 앱 (Capacitor): 기기 내장 speechSynthesis 사용
+    // ============================================================
+    if (Capacitor.isNativePlatform()) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        alert("이 기기에서는 음성 재생을 지원하지 않습니다.");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = "ko-KR";
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const koVoice = voices.find((v) => v.lang && v.lang.startsWith("ko"));
+      if (koVoice) utterance.voice = koVoice;
+
+      utterance.onstart = () => {
+        setIsTtsLoading(false);
+        setIsTtsPlaying(true);
+      };
+      utterance.onend = () => {
+        setIsTtsPlaying(false);
+        setIsTtsLoading(false);
+        window.__holmesTtsUtterance = null;
+      };
+      utterance.onerror = () => {
+        setIsTtsPlaying(false);
+        setIsTtsLoading(false);
+        window.__holmesTtsUtterance = null;
+      };
+
+      window.__holmesTtsUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+      return;
+    }
+
+    // ============================================================
+    // 웹 (브라우저): Azure TTS (기존 방식 유지)
+    // ============================================================
+    try {
       const controller = new AbortController();
       ttsAbortRef.current = controller;
       setIsTtsLoading(true);
 
       const response = await fetch(
-        `${"https://gong-gan.koreacentral.cloudapp.azure.com"}/api/tts`,
+        "https://gong-gan.koreacentral.cloudapp.azure.com/api/tts",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -619,105 +660,11 @@ export default function App() {
           ? audioBlob
           : new Blob([audioBlob], { type: "audio/mpeg" });
 
-      // ============================================================
-      // 앱 (Capacitor): 파일 저장 후 NativeAudio로 재생
-      // ============================================================
-      if (Capacitor.isNativePlatform()) {
-        try {
-          const base64 = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              const result = reader.result;
-              const comma = result.indexOf(",");
-              resolve(comma >= 0 ? result.slice(comma + 1) : result);
-            };
-            reader.onerror = () => reject(new Error("오디오 변환 실패"));
-            reader.readAsDataURL(typedBlob);
-          });
-
-          const fileName = `tts_${Date.now()}.mp3`;
-
-          // Cache 대신 Data 디렉토리에 저장
-          await Filesystem.writeFile({
-            path: fileName,
-            data: base64,
-            directory: Directory.Data,
-          });
-
-          const uriResult = await Filesystem.getUri({
-            path: fileName,
-            directory: Directory.Data,
-          });
-
-          const assetId = `tts_${Date.now()}`;
-
-          if (window.__holmesTtsAssetId) {
-            try {
-              await NativeAudio.stop({ assetId: window.__holmesTtsAssetId });
-            } catch (e) {}
-            try {
-              await NativeAudio.unload({ assetId: window.__holmesTtsAssetId });
-            } catch (e) {}
-          }
-
-          const playUrl = Capacitor.convertFileSrc(uriResult.uri);
-
-          alert("A. preload 시작\n" + playUrl);
-
-          await NativeAudio.preload({
-            assetId: assetId,
-            assetPath: playUrl, // convertFileSrc로 감싼 http://localhost 경로
-            audioChannelNum: 1,
-            isUrl: true,
-          });
-
-          alert("B. preload 성공");
-
-          window.__holmesTtsAssetId = assetId;
-          window.__holmesTtsCleanupFile = async () => {
-            try {
-              await NativeAudio.unload({ assetId });
-            } catch (e) {}
-            try {
-              await Filesystem.deleteFile({
-                path: fileName,
-                directory: Directory.Data,
-              });
-            } catch (e) {}
-          };
-
-          setIsTtsLoading(false);
-          setIsTtsPlaying(true);
-          ttsAbortRef.current = null;
-
-          await NativeAudio.play({ assetId });
-
-          setTimeout(async () => {
-            try {
-              const p = await NativeAudio.isPlaying({ assetId });
-              alert("isPlaying = " + JSON.stringify(p));
-            } catch (e) {}
-          }, 500);
-
-          return;
-        } catch (err) {
-          alert("앱 재생 예외: " + (err.message || err));
-          setIsTtsLoading(false);
-          setIsTtsPlaying(false);
-          ttsAbortRef.current = null;
-          return;
-        }
-      }
-
-      // ============================================================
-      // 웹 (브라우저): blob URL + <audio>
-      // ============================================================
       const audioSrc = URL.createObjectURL(typedBlob);
 
       const audio = new Audio();
       audio.preload = "auto";
       audio.setAttribute("playsinline", "true");
-      audio.setAttribute("webkit-playsinline", "true");
       audio.src = audioSrc;
 
       window.__holmesTtsAudio = audio;
@@ -736,14 +683,11 @@ export default function App() {
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
       };
-
       audio.onerror = () => {
-        const err = audio.error;
-        console.error("audio error:", err && err.code, err && err.message);
         cleanup();
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
-        alert("음성 재생에 실패했습니다. code=" + (err ? err.code : "unknown"));
+        alert("음성 재생에 실패했습니다.");
       };
 
       setIsTtsLoading(false);
@@ -768,16 +712,11 @@ export default function App() {
       ttsAbortRef.current = null;
     }
 
-    // 재생 종료 예약 타이머 정리
-    if (window.__holmesTtsEndTimer) {
-      clearTimeout(window.__holmesTtsEndTimer);
-      window.__holmesTtsEndTimer = null;
+    // 앱: speechSynthesis 정지
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
     }
-
-    // 앱: NativeAudio 정지
-    if (window.__holmesTtsAssetId) {
-      NativeAudio.stop({ assetId: window.__holmesTtsAssetId }).catch(() => {});
-    }
+    window.__holmesTtsUtterance = null;
 
     // 웹: <audio> 정지
     const audio = window.__holmesTtsAudio;
@@ -788,16 +727,9 @@ export default function App() {
     if (window.__holmesTtsAudioUrl) {
       URL.revokeObjectURL(window.__holmesTtsAudioUrl);
     }
-
-    // 파일/asset 정리
-    if (window.__holmesTtsCleanupFile) {
-      window.__holmesTtsCleanupFile();
-    }
-
     window.__holmesTtsAudio = null;
     window.__holmesTtsAudioUrl = null;
-    window.__holmesTtsCleanupFile = null;
-    window.__holmesTtsAssetId = null;
+
     setIsTtsLoading(false);
     setIsTtsPlaying(false);
 
