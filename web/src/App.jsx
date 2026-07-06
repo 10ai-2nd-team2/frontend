@@ -10,7 +10,6 @@ import {
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
-import { NativeAudio } from "@capgo/native-audio";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -18,13 +17,24 @@ const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || "").replace(
   /\/+$/,
   "",
 );
+const NATIVE_API_BASE_URL = String(
+  import.meta.env.VITE_NATIVE_API_BASE_URL ||
+    "https://nice-dune-074965000.7.azurestaticapps.net",
+).replace(/\/+$/, "");
+const LOCAL_API_BASE_URL_PATTERN = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;
 
 function buildApiUrl(path) {
-  if (!API_BASE_URL) {
+  const apiBaseUrl =
+    Capacitor.isNativePlatform() &&
+    (!API_BASE_URL || LOCAL_API_BASE_URL_PATTERN.test(API_BASE_URL))
+      ? NATIVE_API_BASE_URL
+      : API_BASE_URL;
+
+  if (!apiBaseUrl) {
     return path;
   }
 
-  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${apiBaseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 function blobToBase64(blob) {
@@ -518,21 +528,7 @@ export default function App() {
   }, [previewUrl]);
   useEffect(() => {
     return () => {
-      if (ttsAbortRef.current) {
-        ttsAbortRef.current.abort();
-        ttsAbortRef.current = null;
-      }
-
-      const audio = window.__holmesTtsAudio;
-      if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-      if (window.__holmesTtsAudioUrl) {
-        URL.revokeObjectURL(window.__holmesTtsAudioUrl);
-      }
-      window.__holmesTtsAudio = null;
-      window.__holmesTtsAudioUrl = null;
+      handleStopSpeak(false);
     };
   }, []);
 
@@ -628,53 +624,6 @@ export default function App() {
           ? audioBlob
           : new Blob([audioBlob], { type: "audio/mpeg" });
 
-      // ============================================================
-      // 앱 (Capacitor): 파일 저장 후 NativeAudio로 재생
-      // ============================================================
-      if (Capacitor.isNativePlatform()) {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const result = reader.result;
-            const comma = result.indexOf(",");
-            resolve(comma >= 0 ? result.slice(comma + 1) : result);
-          };
-          reader.onerror = () => reject(new Error("오디오 변환 실패"));
-          reader.readAsDataURL(typedBlob);
-        });
-
-        const fileName = `tts_${Date.now()}.mp3`;
-        await Filesystem.writeFile({
-          path: fileName,
-          data: base64,
-          directory: Directory.Cache,
-        });
-
-        const uriResult = await Filesystem.getUri({
-          path: fileName,
-          directory: Directory.Cache,
-        });
-
-        setIsTtsLoading(false);
-        setIsTtsPlaying(true);
-        ttsAbortRef.current = null;
-
-        const playUrl = Capacitor.convertFileSrc(uriResult.uri);
-
-        const { assetId } = await NativeAudio.playOnce({
-          assetPath: playUrl, // http://localhost/_capacitor_file_/...
-          isUrl: true,
-          deleteAfterPlay: false, // http url이라 자동삭제 안 되니 false
-          autoPlay: true,
-        });
-
-        window.__holmesTtsAssetId = assetId;
-        return;
-      }
-
-      // ============================================================
-      // 웹 (브라우저): blob URL + <audio>
-      // ============================================================
       const audioSrc = URL.createObjectURL(typedBlob);
 
       const audio = new Audio();
@@ -682,6 +631,7 @@ export default function App() {
       audio.setAttribute("playsinline", "true");
       audio.setAttribute("webkit-playsinline", "true");
       audio.src = audioSrc;
+      audio.load();
 
       window.__holmesTtsAudio = audio;
       window.__holmesTtsAudioUrl = audioSrc;
@@ -731,36 +681,20 @@ export default function App() {
       ttsAbortRef.current = null;
     }
 
-    // 재생 종료 예약 타이머 정리
-    if (window.__holmesTtsEndTimer) {
-      clearTimeout(window.__holmesTtsEndTimer);
-      window.__holmesTtsEndTimer = null;
-    }
-
-    // 앱: NativeAudio 정지
-    if (window.__holmesTtsAssetId) {
-      NativeAudio.stop({ assetId: window.__holmesTtsAssetId }).catch(() => {});
-    }
-
-    // 웹: <audio> 정지
     const audio = window.__holmesTtsAudio;
     if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
       audio.pause();
       audio.currentTime = 0;
     }
+
     if (window.__holmesTtsAudioUrl) {
       URL.revokeObjectURL(window.__holmesTtsAudioUrl);
     }
 
-    // 파일/asset 정리
-    if (window.__holmesTtsCleanupFile) {
-      window.__holmesTtsCleanupFile();
-    }
-
     window.__holmesTtsAudio = null;
     window.__holmesTtsAudioUrl = null;
-    window.__holmesTtsCleanupFile = null;
-    window.__holmesTtsAssetId = null;
     setIsTtsLoading(false);
     setIsTtsPlaying(false);
 

@@ -79,11 +79,14 @@ async function proxyUpstreamTts({ baseUrl, paths, text, context }) {
     };
   }
 
-  if (!lastError) {
-    return null;
+  if (lastError) {
+    context.warn(
+      "Upstream TTS failed. Falling back to Azure Speech settings if configured.",
+      lastError,
+    );
   }
 
-  return jsonError(502, lastError.message || "Upstream TTS request failed.");
+  return null;
 }
 
 app.http("tts", {
