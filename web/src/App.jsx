@@ -10,7 +10,7 @@ import {
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
-import { NativeAudio } from "@capacitor-community/native-audio";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -587,38 +587,26 @@ export default function App() {
     // 앱 (Capacitor): 기기 내장 speechSynthesis 사용
     // ============================================================
     if (Capacitor.isNativePlatform()) {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        alert("이 기기에서는 음성 재생을 지원하지 않습니다.");
-        return;
-      }
-
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = "ko-KR";
-      utterance.rate = 1.0;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const koVoice = voices.find((v) => v.lang && v.lang.startsWith("ko"));
-      if (koVoice) utterance.voice = koVoice;
-
-      utterance.onstart = () => {
-        setIsTtsLoading(false);
+      try {
         setIsTtsPlaying(true);
-      };
-      utterance.onend = () => {
-        setIsTtsPlaying(false);
         setIsTtsLoading(false);
-        window.__holmesTtsUtterance = null;
-      };
-      utterance.onerror = () => {
-        setIsTtsPlaying(false);
-        setIsTtsLoading(false);
-        window.__holmesTtsUtterance = null;
-      };
 
-      window.__holmesTtsUtterance = utterance;
-      window.speechSynthesis.speak(utterance);
+        await TextToSpeech.speak({
+          text: cleanText,
+          lang: "ko-KR",
+          rate: 1.0,
+          pitch: 1.0,
+          volume: 1.0,
+          category: "playback",
+        });
+
+        // speak는 재생이 끝나면 resolve됨
+        setIsTtsPlaying(false);
+      } catch (err) {
+        alert("음성 재생 실패: " + (err.message || err));
+        setIsTtsPlaying(false);
+        setIsTtsLoading(false);
+      }
       return;
     }
 
@@ -712,11 +700,10 @@ export default function App() {
       ttsAbortRef.current = null;
     }
 
-    // 앱: speechSynthesis 정지
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    // 앱: 네이티브 TTS 정지
+    if (Capacitor.isNativePlatform()) {
+      TextToSpeech.stop().catch(() => {});
     }
-    window.__holmesTtsUtterance = null;
 
     // 웹: <audio> 정지
     const audio = window.__holmesTtsAudio;
