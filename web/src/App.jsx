@@ -912,7 +912,7 @@ export default function App() {
             </label>
           </div>
 
-          <div className="grid-2 option-grid">
+          <div className="grid-2 option-grid custom">
             <fieldset className="field-group">
               <legend>{T.brand}</legend>
               <div className="radio-row">

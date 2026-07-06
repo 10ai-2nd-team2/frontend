@@ -606,8 +606,8 @@ input[type="radio"] {
   background: #fed7aa;
 }
 
-.grid-2 .option-grid {
-  grid-template-columns: 1fr;
+.custom {
+  grid-template-columns: 1fr !important;
 }
 
 @media (max-width: 900px) {
