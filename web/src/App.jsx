@@ -11,6 +11,7 @@ import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { NativeAudio } from "@capgo/native-audio";
+import { NativeAudio } from "@capacitor-community/native-audio";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -624,7 +625,6 @@ export default function App() {
       // ============================================================
       if (Capacitor.isNativePlatform()) {
         try {
-          // blob → base64
           const base64 = await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => {
@@ -636,22 +636,22 @@ export default function App() {
             reader.readAsDataURL(typedBlob);
           });
 
-          // 파일 저장
           const fileName = `tts_${Date.now()}.mp3`;
+
+          // Cache 대신 Data 디렉토리에 저장
           await Filesystem.writeFile({
             path: fileName,
             data: base64,
-            directory: Directory.Cache,
+            directory: Directory.Data,
           });
 
           const uriResult = await Filesystem.getUri({
             path: fileName,
-            directory: Directory.Cache,
+            directory: Directory.Data,
           });
 
-          const playUrl = Capacitor.convertFileSrc(uriResult.uri);
+          const assetId = `tts_${Date.now()}`;
 
-          // 이전 재생/파일 정리
           if (window.__holmesTtsAssetId) {
             try {
               await NativeAudio.stop({ assetId: window.__holmesTtsAssetId });
@@ -661,12 +661,26 @@ export default function App() {
             } catch (e) {}
           }
 
-          // 재생 후 파일 삭제용 정리 함수
+          alert("A. preload 시작\n" + uriResult.uri);
+
+          await NativeAudio.preload({
+            assetId: assetId,
+            assetPath: uriResult.uri, // file:// 경로 그대로
+            audioChannelNum: 1,
+            isUrl: true,
+          });
+
+          alert("B. preload 성공");
+
+          window.__holmesTtsAssetId = assetId;
           window.__holmesTtsCleanupFile = async () => {
+            try {
+              await NativeAudio.unload({ assetId });
+            } catch (e) {}
             try {
               await Filesystem.deleteFile({
                 path: fileName,
-                directory: Directory.Cache,
+                directory: Directory.Data,
               });
             } catch (e) {}
           };
@@ -675,24 +689,13 @@ export default function App() {
           setIsTtsPlaying(true);
           ttsAbortRef.current = null;
 
-          // playOnce: preload+play를 한 번에, autoPlay로 즉시 재생
-          const { assetId } = await NativeAudio.playOnce({
-            assetPath: playUrl,
-            isUrl: true,
-            autoPlay: true,
-            volume: 1.0,
-          });
+          await NativeAudio.play({ assetId });
 
-          window.__holmesTtsAssetId = assetId;
-
-          // 500ms 뒤 실제 재생 여부 확인 (진단용, 확인 후 제거 가능)
           setTimeout(async () => {
             try {
               const p = await NativeAudio.isPlaying({ assetId });
-              alert("재생 확인 isPlaying = " + JSON.stringify(p));
-            } catch (e) {
-              alert("isPlaying 확인 에러: " + (e.message || e));
-            }
+              alert("isPlaying = " + JSON.stringify(p));
+            } catch (e) {}
           }, 500);
 
           return;
