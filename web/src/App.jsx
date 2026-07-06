@@ -619,7 +619,7 @@ export default function App() {
       const typedBlob =
         audioBlob.type && audioBlob.type.startsWith("audio")
           ? audioBlob
-          : new Blob([audioBlob], { type: "audio/mpeg" });
+          : new Blob([audioBlob], { type: "audio/wav" });
 
       let audioSrc;
       let cleanupFile = null;
@@ -638,13 +638,20 @@ export default function App() {
           reader.readAsDataURL(typedBlob);
         });
 
-        const fileName = `tts_${Date.now()}.mp3`;
+        const fileName = `tts_${Date.now()}.wav`;
 
         await Filesystem.writeFile({
           path: fileName,
           data: base64,
           directory: Directory.Cache,
         });
+
+        // 확인용 로그
+        const stat = await Filesystem.stat({
+          path: fileName,
+          directory: Directory.Cache,
+        });
+        alert("[TTS] 저장 파일 크기:", stat.size);
 
         const uriResult = await Filesystem.getUri({
           path: fileName,
