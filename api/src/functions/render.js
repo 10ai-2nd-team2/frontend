@@ -42,6 +42,7 @@ app.http("style-room", {
     const roomWidth = incomingForm.get("room_w");
     const roomDepth = incomingForm.get("room_d");
     const theme = incomingForm.get("theme");
+    const brand = incomingForm.get("brand");
     const furnitureTypes = incomingForm.get("furniture_types");
 
     if (!roomImage) {
@@ -63,6 +64,10 @@ app.http("style-room", {
 
     if (theme) {
       outboundForm.append("theme", theme);
+    }
+
+    if (brand) {
+      outboundForm.append("brand", brand);
     }
 
     if (furnitureTypes) {

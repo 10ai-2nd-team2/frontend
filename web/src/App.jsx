@@ -11,19 +11,17 @@ import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
-const AZURE_SPEECH_KEY =
-  "F8ZOhJnnxE0NnB6oMsu7SEPP2BhIjDzcOqORkHWHR7v51HMvWLyVJQQJ99CGACNns7RXJ3w3AAAYACOGgmOA";
-const AZURE_SPEECH_REGION = "koreacentral";
-const AZURE_SPEECH_VOICE = "ko-KR-SunHiNeural";
-const AZURE_TTS_ENDPOINT = `https://${AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`;
+const API_BASE_URL = String(import.meta.env.VITE_API_BASE_URL || "").replace(
+  /\/+$/,
+  "",
+);
 
-function buildAzureSsml(text) {
-  const safeText = String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+function buildApiUrl(path) {
+  if (!API_BASE_URL) {
+    return path;
+  }
 
-  return `<speak version='1.0' xml:lang='ko-KR'><voice xml:lang='ko-KR' xml:gender='Female' name='${AZURE_SPEECH_VOICE}'>${safeText}</voice></speak>`;
+  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 const T = {
@@ -576,11 +574,6 @@ export default function App() {
       return;
     }
 
-    if (!AZURE_SPEECH_KEY) {
-      alert("음성 재생 설정이 없습니다. VITE_AZURE_SPEECH_KEY를 확인해주세요.");
-      return;
-    }
-
     try {
       handleStopSpeak(false);
 
@@ -588,21 +581,30 @@ export default function App() {
       ttsAbortRef.current = controller;
       setIsTtsLoading(true);
 
-      const response = await fetch(AZURE_TTS_ENDPOINT, {
+      const response = await fetch(buildApiUrl("/api/tts"), {
         method: "POST",
         headers: {
-          "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
-          "Content-Type": "application/ssml+xml",
-          "X-Microsoft-OutputFormat": "audio-16khz-128kbitrate-mono-mp3",
-          "User-Agent": "chewojwo-holmes-web",
+          "Content-Type": "application/json",
         },
-        body: buildAzureSsml(cleanText),
+        body: JSON.stringify({ text: cleanText }),
         signal: controller.signal,
       });
 
       if (!response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+        const message = contentType.includes("application/json")
+          ? JSON.stringify(await response.json())
+          : await response.text();
+        throw new Error(`TTS 실패: ${response.status} ${message}`);
+      }
+
+      const responseContentType = response.headers.get("content-type") || "";
+
+      if (!responseContentType.startsWith("audio/")) {
         const message = await response.text();
-        throw new Error(`Azure TTS 실패: ${response.status} ${message}`);
+        throw new Error(
+          `TTS 응답이 오디오 형식이 아닙니다. (${responseContentType || "unknown"}) ${message}`.trim(),
+        );
       }
 
       const audioBlob = await response.blob();
@@ -730,7 +732,7 @@ export default function App() {
 
     try {
       const response = await fetch(
-        "https://gong-gan.koreacentral.cloudapp.azure.com/api/style-room",
+        buildApiUrl("/api/style-room"),
         {
           method: "POST",
           body: formData,
