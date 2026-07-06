@@ -619,7 +619,7 @@ export default function App() {
       const typedBlob =
         audioBlob.type && audioBlob.type.startsWith("audio")
           ? audioBlob
-          : new Blob([audioBlob], { type: "audio/wav" });
+          : new Blob([audioBlob], { type: "audio/mpeg" });
 
       let audioSrc;
       let cleanupFile = null;
@@ -640,7 +640,7 @@ export default function App() {
 
         alert("2. base64 길이: " + base64.length);
 
-        const fileName = `tts_${Date.now()}.wav`;
+        const fileName = `tts_${Date.now()}.mp3`;
 
         await Filesystem.writeFile({
           path: fileName,
