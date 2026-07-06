@@ -243,6 +243,7 @@ input:focus {
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 
 .field-group {
@@ -607,6 +608,7 @@ input[type="radio"] {
 
 .custom {
   grid-template-columns: 1fr !important;
+  gap: 0 !important;
 }
 
 @media (max-width: 900px) {
