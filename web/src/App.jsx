@@ -656,13 +656,20 @@ export default function App() {
         const playUrl = Capacitor.convertFileSrc(uriResult.uri);
 
         const { assetId } = await NativeAudio.playOnce({
-          assetPath: playUrl, // http://localhost/_capacitor_file_/...
+          assetPath: playUrl,
           isUrl: true,
           deleteAfterPlay: false, // http url이라 자동삭제 안 되니 false
           autoPlay: true,
         });
 
         window.__holmesTtsAssetId = assetId;
+
+        try {
+          await NativeAudio.play({ assetId });
+        } catch (e) {
+          console.warn("play 호출:", e);
+        }
+
         return;
       }
 
@@ -912,14 +919,6 @@ export default function App() {
           </p>
         </div>
       </section>
-      <button
-        onClick={() => {
-          handleSpeakReason();
-          setResultReason("하나둘셋넷다섯여섯");
-        }}
-      >
-        바로 듣기
-      </button>
       <section className="layout">
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="section-title">
