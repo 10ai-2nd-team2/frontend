@@ -653,11 +653,12 @@ export default function App() {
         setIsTtsPlaying(true);
         ttsAbortRef.current = null;
 
-        // file:// URL을 그대로 재생, 끝나면 자동 삭제
+        const playUrl = Capacitor.convertFileSrc(uriResult.uri);
+
         const { assetId } = await NativeAudio.playOnce({
-          assetPath: uriResult.uri, // file:///data/user/0/.../tts_xxx.mp3
-          isUrl: true, // ← 이거 추가 (file:// 절대경로임을 명시)
-          deleteAfterPlay: true,
+          assetPath: playUrl, // http://localhost/_capacitor_file_/...
+          isUrl: true,
+          deleteAfterPlay: false, // http url이라 자동삭제 안 되니 false
           autoPlay: true,
         });
 
