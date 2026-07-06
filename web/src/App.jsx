@@ -15,15 +15,6 @@ import { NativeAudio } from "@capgo/native-audio";
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
 
-function buildAzureSsml(text) {
-  const safeText = String(text)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-
-  return `<speak version='1.0' xml:lang='ko-KR'><voice xml:lang='ko-KR' xml:gender='Female' name='${AZURE_SPEECH_VOICE}'>${safeText}</voice></speak>`;
-}
-
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -571,11 +562,17 @@ export default function App() {
   const loadingMessage =
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
-  async function handleSpeakReason() {
-    if (!resultReason) return;
+  async function handleSpeakReason(overrideText) {
+    // 인자로 텍스트가 오면 그걸 쓰고, 없으면 resultReason 사용
+    const sourceText =
+      typeof overrideText === "string" && overrideText.trim()
+        ? overrideText
+        : resultReason;
+
+    if (!sourceText) return;
     if (isTtsLoading || isTtsPlaying) return;
 
-    const cleanText = resultReason
+    const cleanText = sourceText
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
       .replace(/###/g, "")
@@ -970,6 +967,13 @@ export default function App() {
           </p>
         </div>
       </section>
+      <button
+        type="button"
+        className="tts-button"
+        onClick={() => handleSpeakReason("하나둘셋넷다섯여섯")}
+      >
+        샘플 테스트
+      </button>
       <section className="layout">
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="section-title">
