@@ -874,13 +874,6 @@ export default function App() {
           </p>
         </div>
       </section>
-      <button
-        type="button"
-        className="tts-button"
-        onClick={() => handleSpeakReason("하나둘셋넷다섯여섯")}
-      >
-        샘플 테스트
-      </button>
       <section className="layout">
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="section-title">
