@@ -13,11 +13,6 @@ import { Directory, Filesystem } from "@capacitor/filesystem";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
-const AZURE_SPEECH_KEY =
-  "F8ZOhJnnxE0NnB6oMsu7SEPP2BhIjDzcOqORkHWHR7v51HMvWLyVJQQJ99CGACNns7RXJ3w3AAAYACOGgmOA";
-const AZURE_SPEECH_REGION = "koreacentral";
-const AZURE_SPEECH_VOICE = "ko-KR-SunHiNeural";
-const AZURE_TTS_ENDPOINT = `https://${AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`;
 
 function buildAzureSsml(text) {
   const safeText = String(text)
@@ -576,13 +571,8 @@ export default function App() {
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
   async function handleSpeakReason() {
-    if (!resultReason) {
-      return;
-    }
-
-    if (isTtsLoading || isTtsPlaying) {
-      return;
-    }
+    if (!resultReason) return;
+    if (isTtsLoading || isTtsPlaying) return;
 
     const cleanText = resultReason
       .replace(/```[a-zA-Z]*/g, "")
@@ -592,14 +582,7 @@ export default function App() {
       .replace(/`([^`]+)`/g, "$1")
       .trim();
 
-    if (!cleanText) {
-      return;
-    }
-
-    if (!AZURE_SPEECH_KEY) {
-      alert("음성 재생 설정이 없습니다. VITE_AZURE_SPEECH_KEY를 확인해주세요.");
-      return;
-    }
+    if (!cleanText) return;
 
     try {
       handleStopSpeak(false);
@@ -608,33 +591,34 @@ export default function App() {
       ttsAbortRef.current = controller;
       setIsTtsLoading(true);
 
-      const response = await fetch(AZURE_TTS_ENDPOINT, {
+      const response = await fetch(`${API_BASE_URL}/api/tts`, {
         method: "POST",
-        headers: {
-          "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
-          "Content-Type": "application/ssml+xml",
-          // mp3 유지 (웹뷰 공통 지원 포맷)
-          "X-Microsoft-OutputFormat": "audio-16khz-128kbitrate-mono-mp3",
-          "User-Agent": "chewojwo-holmes-web",
-        },
-        body: buildAzureSsml(cleanText),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: cleanText,
+          voice: "ko-KR-SunHiNeural",
+        }),
         signal: controller.signal,
       });
 
       if (!response.ok) {
-        const message = await response.text();
-        throw new Error(`Azure TTS 실패: ${response.status} ${message}`);
+        let message = "";
+        try {
+          const data = await response.json();
+          message = data.detail || "";
+        } catch {
+          message = await response.text();
+        }
+        throw new Error(`음성 요청 실패: ${response.status} ${message}`);
       }
 
-      // blob URL 대신 base64 data URI로 변환 (앱 웹뷰 호환성)
       const audioBlob = await response.blob();
-
-      // MIME 타입을 명시적으로 audio/mpeg 로 고정
       const typedBlob =
         audioBlob.type && audioBlob.type.startsWith("audio")
           ? audioBlob
           : new Blob([audioBlob], { type: "audio/mpeg" });
 
+      // 앱 웹뷰 호환: base64 data URI
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -644,13 +628,11 @@ export default function App() {
 
       const audio = new Audio();
       audio.preload = "auto";
-      // iOS 웹뷰 인라인 재생 허용
       audio.setAttribute("playsinline", "true");
       audio.setAttribute("webkit-playsinline", "true");
       audio.src = dataUrl;
 
       window.__holmesTtsAudio = audio;
-      // data URI 방식이라 revokeObjectURL 불필요 → URL 참조 제거
       window.__holmesTtsAudioUrl = null;
 
       audio.onended = () => {
@@ -661,32 +643,23 @@ export default function App() {
 
       audio.onerror = () => {
         const err = audio.error;
-        console.error(
-          "audio element error:",
-          err && err.code,
-          err && err.message,
-        );
+        console.error("audio error:", err && err.code, err && err.message);
         window.__holmesTtsAudio = null;
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
-        alert(
-          "음성 재생에 실패했습니다. (오디오 포맷 미지원) code=" +
-            (err ? err.code : "unknown"),
-        );
+        alert("음성 재생에 실패했습니다. code=" + (err ? err.code : "unknown"));
       };
 
       setIsTtsLoading(false);
       setIsTtsPlaying(true);
       ttsAbortRef.current = null;
 
-      // play()는 Promise → 실패 시 catch 로 넘김
       await audio.play();
     } catch (error) {
       if (error.name !== "AbortError") {
         console.error(error);
         alert(error.message || "음성 재생 중 오류가 발생했습니다.");
       }
-
       setIsTtsLoading(false);
       setIsTtsPlaying(false);
       ttsAbortRef.current = null;
