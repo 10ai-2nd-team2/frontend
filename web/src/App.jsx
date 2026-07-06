@@ -625,11 +625,11 @@ export default function App() {
       let cleanupFile = null;
 
       if (Capacitor.isNativePlatform()) {
-        // 앱(Capacitor): mp3를 파일로 저장 후 convertFileSrc로 재생
+        alert("1. blob 크기: " + typedBlob.size + ", type: " + typedBlob.type);
+
         const base64 = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => {
-            // "data:audio/mpeg;base64,XXXX" 에서 XXXX만 추출
             const result = reader.result;
             const comma = result.indexOf(",");
             resolve(comma >= 0 ? result.slice(comma + 1) : result);
@@ -637,6 +637,8 @@ export default function App() {
           reader.onerror = () => reject(new Error("오디오 변환 실패"));
           reader.readAsDataURL(typedBlob);
         });
+
+        alert("2. base64 길이: " + base64.length);
 
         const fileName = `tts_${Date.now()}.wav`;
 
@@ -646,21 +648,21 @@ export default function App() {
           directory: Directory.Cache,
         });
 
-        // 확인용 로그
         const stat = await Filesystem.stat({
           path: fileName,
           directory: Directory.Cache,
         });
-        alert("[TTS] 저장 파일 크기: " + stat.size);
+        alert("3. 저장 파일 크기: " + stat.size);
 
         const uriResult = await Filesystem.getUri({
           path: fileName,
           directory: Directory.Cache,
         });
+        alert("4. 파일 URI: " + uriResult.uri);
 
         audioSrc = Capacitor.convertFileSrc(uriResult.uri);
+        alert("5. convertFileSrc: " + audioSrc);
 
-        // 재생 후 임시 파일 삭제용
         cleanupFile = async () => {
           try {
             await Filesystem.deleteFile({
@@ -672,7 +674,6 @@ export default function App() {
           }
         };
       } else {
-        // 웹(브라우저): blob URL 방식
         audioSrc = URL.createObjectURL(typedBlob);
       }
 
