@@ -606,6 +606,10 @@ input[type="radio"] {
   background: #fed7aa;
 }
 
+.grid-2 .option-grid {
+  grid-template-columns: 1fr;
+}
+
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
@@ -976,7 +980,6 @@ input[type="radio"] {
     font-size: 12px;
   }
 }
-
 
 /* 3D view button and full-screen modal */
 .view-3d-button {
