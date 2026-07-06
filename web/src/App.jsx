@@ -573,18 +573,9 @@ export default function App() {
 
   async function handleSpeakReason() {
     if (!resultReason) return;
-  async function handleSpeakReason(overrideText) {
-    // 인자로 텍스트가 오면 그걸 쓰고, 없으면 resultReason 사용
-    const sourceText =
-      typeof overrideText === "string" && overrideText.trim()
-        ? overrideText
-        : resultReason;
-
-    if (!sourceText) return;
     if (isTtsLoading || isTtsPlaying) return;
 
     const cleanText = resultReason
-    const cleanText = sourceText
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
       .replace(/###/g, "")
@@ -979,9 +970,6 @@ export default function App() {
           </p>
         </div>
       </section>
-      <button onClick={() => handleSpeakReason("하나둘셋넷다섯여섯")}>
-        샘플 음성 테스트
-      </button>
       <section className="layout">
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="section-title">
@@ -1327,7 +1315,7 @@ export default function App() {
               setIsResultExpanded(false);
             }}
           >
-            ×
+            ×x
           </button>
           <img
             src={resultImageUrl}
