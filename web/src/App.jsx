@@ -10,6 +10,7 @@ import {
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
+import { NativeAudio } from "@capacitor-community/native-audio";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -621,12 +622,11 @@ export default function App() {
           ? audioBlob
           : new Blob([audioBlob], { type: "audio/mpeg" });
 
-      let audioSrc;
-      let cleanupFile = null;
-
+      // ============================================================
+      // 앱 (Capacitor): 파일 저장 후 NativeAudio로 재생
+      // ============================================================
       if (Capacitor.isNativePlatform()) {
-        alert("1. blob 크기: " + typedBlob.size + ", type: " + typedBlob.type);
-
+        // blob → base64
         const base64 = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => {
@@ -638,8 +638,6 @@ export default function App() {
           reader.readAsDataURL(typedBlob);
         });
 
-        alert("2. base64 길이: " + base64.length);
-
         const fileName = `tts_${Date.now()}.mp3`;
 
         await Filesystem.writeFile({
@@ -648,34 +646,72 @@ export default function App() {
           directory: Directory.Cache,
         });
 
-        const stat = await Filesystem.stat({
-          path: fileName,
-          directory: Directory.Cache,
-        });
-        alert("3. 저장 파일 크기: " + stat.size);
-
         const uriResult = await Filesystem.getUri({
           path: fileName,
           directory: Directory.Cache,
         });
-        alert("4. 파일 URI: " + uriResult.uri);
 
-        audioSrc = Capacitor.convertFileSrc(uriResult.uri);
-        alert("5. convertFileSrc: " + audioSrc);
+        const assetId = `tts_${Date.now()}`;
 
-        cleanupFile = async () => {
+        // 이전 asset 정리
+        if (window.__holmesTtsAssetId) {
+          try {
+            await NativeAudio.unload({ assetId: window.__holmesTtsAssetId });
+          } catch (e) {}
+        }
+
+        await NativeAudio.preload({
+          assetId: assetId,
+          assetPath: uriResult.uri, // file:///... 경로
+          audioChannelNum: 1,
+          isUrl: true,
+        });
+
+        window.__holmesTtsAssetId = assetId;
+        window.__holmesTtsCleanupFile = async () => {
+          try {
+            await NativeAudio.unload({ assetId });
+          } catch (e) {}
           try {
             await Filesystem.deleteFile({
               path: fileName,
               directory: Directory.Cache,
             });
-          } catch (e) {
-            console.warn("임시 오디오 삭제 실패:", e);
-          }
+          } catch (e) {}
         };
-      } else {
-        audioSrc = URL.createObjectURL(typedBlob);
+
+        setIsTtsLoading(false);
+        setIsTtsPlaying(true);
+        ttsAbortRef.current = null;
+
+        await NativeAudio.play({ assetId });
+
+        // 재생 길이만큼 뒤에 상태 리셋 (NativeAudio는 완료 이벤트가 불안정)
+        try {
+          const { duration } = await NativeAudio.getDuration({ assetId });
+          if (duration && duration > 0) {
+            window.__holmesTtsEndTimer = setTimeout(
+              () => {
+                if (window.__holmesTtsCleanupFile) {
+                  window.__holmesTtsCleanupFile();
+                }
+                window.__holmesTtsAssetId = null;
+                window.__holmesTtsCleanupFile = null;
+                setIsTtsPlaying(false);
+                setIsTtsLoading(false);
+              },
+              Math.ceil(duration * 1000) + 300,
+            );
+          }
+        } catch (e) {}
+
+        return;
       }
+
+      // ============================================================
+      // 웹 (브라우저): blob URL + <audio>
+      // ============================================================
+      const audioSrc = URL.createObjectURL(typedBlob);
 
       const audio = new Audio();
       audio.preload = "auto";
@@ -684,22 +720,14 @@ export default function App() {
       audio.src = audioSrc;
 
       window.__holmesTtsAudio = audio;
-      // 웹이면 blob URL을 저장(정리용), 앱이면 파일 정리 함수 저장
-      window.__holmesTtsAudioUrl = Capacitor.isNativePlatform()
-        ? null
-        : audioSrc;
-      window.__holmesTtsCleanupFile = cleanupFile;
+      window.__holmesTtsAudioUrl = audioSrc;
 
       const cleanup = () => {
         if (window.__holmesTtsAudioUrl) {
           URL.revokeObjectURL(window.__holmesTtsAudioUrl);
         }
-        if (window.__holmesTtsCleanupFile) {
-          window.__holmesTtsCleanupFile();
-        }
         window.__holmesTtsAudio = null;
         window.__holmesTtsAudioUrl = null;
-        window.__holmesTtsCleanupFile = null;
       };
 
       audio.onended = () => {
@@ -739,18 +767,28 @@ export default function App() {
       ttsAbortRef.current = null;
     }
 
-    const audio = window.__holmesTtsAudio;
+    // 재생 종료 예약 타이머 정리
+    if (window.__holmesTtsEndTimer) {
+      clearTimeout(window.__holmesTtsEndTimer);
+      window.__holmesTtsEndTimer = null;
+    }
 
+    // 앱: NativeAudio 정지
+    if (window.__holmesTtsAssetId) {
+      NativeAudio.stop({ assetId: window.__holmesTtsAssetId }).catch(() => {});
+    }
+
+    // 웹: <audio> 정지
+    const audio = window.__holmesTtsAudio;
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
     }
-
     if (window.__holmesTtsAudioUrl) {
       URL.revokeObjectURL(window.__holmesTtsAudioUrl);
     }
 
-    // 앱 임시 오디오 파일 정리 추가
+    // 파일/asset 정리
     if (window.__holmesTtsCleanupFile) {
       window.__holmesTtsCleanupFile();
     }
@@ -758,12 +796,11 @@ export default function App() {
     window.__holmesTtsAudio = null;
     window.__holmesTtsAudioUrl = null;
     window.__holmesTtsCleanupFile = null;
+    window.__holmesTtsAssetId = null;
     setIsTtsLoading(false);
     setIsTtsPlaying(false);
 
-    if (showAlert) {
-      alert("음성 재생을 정지했습니다.");
-    }
+    if (showAlert) alert("음성 재생을 정지했습니다.");
   }
 
   async function handleDownloadImage() {
