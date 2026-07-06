@@ -593,6 +593,7 @@ export default function App() {
         headers: {
           "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
           "Content-Type": "application/ssml+xml",
+          // mp3 유지 (웹뷰 공통 지원 포맷)
           "X-Microsoft-OutputFormat": "audio-16khz-128kbitrate-mono-mp3",
           "User-Agent": "chewojwo-holmes-web",
         },
@@ -605,33 +606,60 @@ export default function App() {
         throw new Error(`Azure TTS 실패: ${response.status} ${message}`);
       }
 
+      // blob URL 대신 base64 data URI로 변환 (앱 웹뷰 호환성)
       const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
 
-      window.__holmesTtsAudioUrl = audioUrl;
+      // MIME 타입을 명시적으로 audio/mpeg 로 고정
+      const typedBlob =
+        audioBlob.type && audioBlob.type.startsWith("audio")
+          ? audioBlob
+          : new Blob([audioBlob], { type: "audio/mpeg" });
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("오디오 데이터 변환 실패"));
+        reader.readAsDataURL(typedBlob);
+      });
+
+      const audio = new Audio();
+      audio.preload = "auto";
+      // iOS 웹뷰 인라인 재생 허용
+      audio.setAttribute("playsinline", "true");
+      audio.setAttribute("webkit-playsinline", "true");
+      audio.src = dataUrl;
+
       window.__holmesTtsAudio = audio;
+      // data URI 방식이라 revokeObjectURL 불필요 → URL 참조 제거
+      window.__holmesTtsAudioUrl = null;
 
       audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
-        window.__holmesTtsAudioUrl = null;
         window.__holmesTtsAudio = null;
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
       };
 
       audio.onerror = () => {
-        URL.revokeObjectURL(audioUrl);
-        window.__holmesTtsAudioUrl = null;
+        const err = audio.error;
+        console.error(
+          "audio element error:",
+          err && err.code,
+          err && err.message,
+        );
         window.__holmesTtsAudio = null;
         setIsTtsPlaying(false);
         setIsTtsLoading(false);
+        alert(
+          "음성 재생에 실패했습니다. (오디오 포맷 미지원) code=" +
+            (err ? err.code : "unknown"),
+        );
       };
 
       setIsTtsLoading(false);
       setIsTtsPlaying(true);
       ttsAbortRef.current = null;
 
+      // play()는 Promise → 실패 시 catch 로 넘김
       await audio.play();
     } catch (error) {
       if (error.name !== "AbortError") {
