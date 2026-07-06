@@ -10,7 +10,6 @@ import {
 import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
-import { NativeAudio } from "@capgo/native-audio";
 import { NativeAudio } from "@capacitor-community/native-audio";
 
 const FURNITURE_IMAGE_BASE_URL =
