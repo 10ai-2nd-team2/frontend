@@ -649,12 +649,13 @@ export default function App() {
 
           const assetId = `tts_${Date.now()}`;
 
-          alert("A. preload 시작\nuri: " + uriResult.uri);
+          const playUrl = Capacitor.convertFileSrc(uriResult.uri);
 
-          // file:// 경로로 preload 시도
+          alert("A. preload 시작\nuri: " + playUrl);
+
           await NativeAudio.preload({
             assetId: assetId,
-            assetPath: uriResult.uri,
+            assetPath: playUrl, // file:// 대신 http://localhost/_capacitor_file_/...
             audioChannelNum: 1,
             isUrl: true,
             volume: 1.0,
