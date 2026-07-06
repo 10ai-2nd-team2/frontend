@@ -912,7 +912,14 @@ export default function App() {
           </p>
         </div>
       </section>
-
+      <button
+        onClick={() => {
+          handleSpeakReason();
+          setResultReason("하나둘셋넷다섯여섯");
+        }}
+      >
+        바로 듣기
+      </button>
       <section className="layout">
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="section-title">
