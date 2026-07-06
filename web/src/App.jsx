@@ -663,24 +663,6 @@ export default function App() {
 
           alert("B. preload 성공");
 
-          // duration 확인
-          let durText = "";
-          try {
-            const d = await NativeAudio.getDuration({ assetId });
-            durText = "duration = " + d.duration;
-          } catch (e) {
-            durText = "getDuration 에러: " + (e.message || e);
-          }
-          alert("C. " + durText);
-
-          // 볼륨 확인/설정 시도
-          try {
-            await NativeAudio.setVolume({ assetId, volume: 1.0 });
-            alert("D. setVolume 성공");
-          } catch (e) {
-            alert("D. setVolume 에러(무시가능): " + (e.message || e));
-          }
-
           window.__holmesTtsAssetId = assetId;
           window.__holmesTtsCleanupFile = async () => {
             try {
