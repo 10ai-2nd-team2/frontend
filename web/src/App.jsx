@@ -571,11 +571,17 @@ export default function App() {
   const loadingMessage =
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
 
-  async function handleSpeakReason() {
-    if (!resultReason) return;
+  async function handleSpeakReason(overrideText) {
+    // 인자로 텍스트가 오면 그걸 쓰고, 없으면 resultReason 사용
+    const sourceText =
+      typeof overrideText === "string" && overrideText.trim()
+        ? overrideText
+        : resultReason;
+
+    if (!sourceText) return;
     if (isTtsLoading || isTtsPlaying) return;
 
-    const cleanText = resultReason
+    const cleanText = sourceText
       .replace(/```[a-zA-Z]*/g, "")
       .replace(/```/g, "")
       .replace(/###/g, "")
@@ -649,26 +655,32 @@ export default function App() {
           directory: Directory.Cache,
         });
 
+        const playUrl = Capacitor.convertFileSrc(uriResult.uri);
+
         setIsTtsLoading(false);
         setIsTtsPlaying(true);
         ttsAbortRef.current = null;
 
-        const playUrl = Capacitor.convertFileSrc(uriResult.uri);
+        // 재생 끝난 뒤 파일 삭제용 정리 함수
+        window.__holmesTtsCleanupFile = async () => {
+          try {
+            await Filesystem.deleteFile({
+              path: fileName,
+              directory: Directory.Cache,
+            });
+          } catch (e) {}
+        };
 
+        // playOnce가 autoPlay로 재생 시작 → 별도 play() 호출하지 않음
         const { assetId } = await NativeAudio.playOnce({
           assetPath: playUrl,
           isUrl: true,
-          deleteAfterPlay: false, // http url이라 자동삭제 안 되니 false
+          deleteAfterPlay: false,
           autoPlay: true,
+          volume: 1.0,
         });
 
         window.__holmesTtsAssetId = assetId;
-
-        try {
-          await NativeAudio.play({ assetId });
-        } catch (e) {
-          console.warn("play 호출:", e);
-        }
 
         return;
       }
@@ -919,6 +931,9 @@ export default function App() {
           </p>
         </div>
       </section>
+      <button onClick={() => handleSpeakReason("하나둘셋넷다섯여섯")}>
+        샘플 음성 테스트
+      </button>
       <section className="layout">
         <form className="card form-card" onSubmit={handleSubmit}>
           <div className="section-title">
