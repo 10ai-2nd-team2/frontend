@@ -651,23 +651,9 @@ export default function App() {
 
           const playUrl = Capacitor.convertFileSrc(uriResult.uri);
 
-          alert("A. preload 시작\nuri: " + playUrl);
+          alert("A. playOnce 시작\nuri: " + playUrl);
 
-          await NativeAudio.preload({
-            assetId: assetId,
-            assetPath: playUrl, // file:// 대신 http://localhost/_capacitor_file_/...
-            audioChannelNum: 1,
-            isUrl: true,
-            volume: 1.0,
-          });
-
-          alert("B. preload 성공");
-
-          window.__holmesTtsAssetId = assetId;
           window.__holmesTtsCleanupFile = async () => {
-            try {
-              await NativeAudio.unload({ assetId });
-            } catch (e) {}
             try {
               await Filesystem.deleteFile({
                 path: fileName,
@@ -680,19 +666,22 @@ export default function App() {
           setIsTtsPlaying(true);
           ttsAbortRef.current = null;
 
-          alert("E. play 호출 직전");
+          const { assetId } = await NativeAudio.playOnce({
+            assetPath: playUrl,
+            isUrl: true,
+            autoPlay: true,
+            volume: 1.0,
+          });
 
-          const playResult = await NativeAudio.play({ assetId });
+          window.__holmesTtsAssetId = assetId;
 
-          alert("F. play 완료\n결과: " + JSON.stringify(playResult));
-
-          // isPlaying 상태 확인
-          try {
-            const p = await NativeAudio.isPlaying({ assetId });
-            alert("G. isPlaying = " + JSON.stringify(p));
-          } catch (e) {
-            alert("G. isPlaying 에러: " + (e.message || e));
-          }
+          // 재생 확인
+          setTimeout(async () => {
+            try {
+              const p = await NativeAudio.isPlaying({ assetId });
+              alert("playOnce 후 isPlaying = " + JSON.stringify(p));
+            } catch (e) {}
+          }, 500);
 
           return;
         } catch (err) {
