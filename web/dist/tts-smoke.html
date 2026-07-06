@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TTS Smoke Test</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: #231a14;
+        background: #fffaf2;
+      }
+
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      label,
+      textarea,
+      input,
+      button,
+      pre {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      label {
+        margin: 16px 0 8px;
+        font-weight: 800;
+      }
+
+      textarea,
+      input {
+        border: 1px solid #dec6ad;
+        border-radius: 12px;
+        padding: 12px;
+        font: inherit;
+        background: #fff;
+      }
+
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      button {
+        margin-top: 16px;
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 18px;
+        color: #fffaf2;
+        background: #9a4319;
+        font: inherit;
+        font-weight: 900;
+      }
+
+      audio {
+        width: 100%;
+        margin-top: 16px;
+      }
+
+      pre {
+        min-height: 160px;
+        margin-top: 16px;
+        padding: 14px;
+        overflow: auto;
+        border: 1px solid #eadbc9;
+        border-radius: 12px;
+        background: #fff;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>TTS Smoke Test</h1>
+      <label for="endpoint">Endpoint</label>
+      <input id="endpoint" value="/api/tts" />
+
+      <label for="text">Text</label>
+      <textarea id="text">채워줘 홈즈 음성 테스트입니다. 안드로이드 앱에서도 이 소리가 들리면 TTS 재생 경로는 정상입니다.</textarea>
+
+      <button id="run" type="button">Request and Play</button>
+      <audio id="audio" controls playsinline></audio>
+      <pre id="log">Ready.</pre>
+    </main>
+
+    <script>
+      const endpoint = document.querySelector("#endpoint");
+      const text = document.querySelector("#text");
+      const button = document.querySelector("#run");
+      const audio = document.querySelector("#audio");
+      const log = document.querySelector("#log");
+      let objectUrl = "";
+
+      function write(message) {
+        log.textContent += `\n${new Date().toLocaleTimeString()} ${message}`;
+      }
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        log.textContent = "Requesting...";
+
+        try {
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+
+          const response = await fetch(endpoint.value.trim() || "/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: text.value.trim(),
+              voice: "ko-KR-SunHiNeural",
+            }),
+          });
+
+          const contentType = response.headers.get("content-type") || "";
+          write(`status=${response.status}`);
+          write(`content-type=${contentType || "(empty)"}`);
+
+          if (!response.ok) {
+            write(await response.text());
+            return;
+          }
+
+          if (!contentType.startsWith("audio/")) {
+            write("Response is not audio.");
+            write(await response.text());
+            return;
+          }
+
+          const blob = await response.blob();
+          write(`blob.type=${blob.type || "(empty)"}`);
+          write(`blob.size=${blob.size}`);
+
+          objectUrl = URL.createObjectURL(blob);
+          audio.src = objectUrl;
+          audio.load();
+          await audio.play();
+          write("play() succeeded.");
+        } catch (error) {
+          write(`error=${error && error.message ? error.message : error}`);
+          console.error(error);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

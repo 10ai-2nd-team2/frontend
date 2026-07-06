@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 const apiTarget = process.env.API_TARGET_BASE_URL || "http://20.214.186.172:8000";
+const apiTtsPath = process.env.API_TARGET_TTS_PATH || "/tts";
 
 export default defineConfig({
   plugins: [react()],
@@ -24,6 +25,11 @@ export default defineConfig({
         target: apiTarget,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/style-room/, "/style-room"),
+      },
+      "/api/tts": {
+        target: apiTarget,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/tts/, apiTtsPath),
       },
     },
   },
