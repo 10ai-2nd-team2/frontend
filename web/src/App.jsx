@@ -11,6 +11,9 @@ import { SplashScreen as NativeSplashScreen } from "@capacitor/splash-screen";
 import { Capacitor } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { TextToSpeech } from "@capacitor-community/text-to-speech";
+import room1Image from "../resources/room1.png";
+import room2Image from "../resources/room2.png";
+import room3Image from "../resources/room3.jpg";
 
 const FURNITURE_IMAGE_BASE_URL =
   "https://10ai2ndteam2storage.blob.core.windows.net/";
@@ -107,6 +110,39 @@ const LOADING_MESSAGES = [
   "방 크기와 동선을 고려해 배치를 계산하는 중입니다.",
   "가구 이미지를 자연스럽게 합성하는 중입니다.",
 ];
+
+const ROOM_OPTIONS = [
+  {
+    key: "room1",
+    label: "방 사진 1",
+    src: room1Image,
+    fileName: "room1.png",
+    mimeType: "image/png",
+    widthM: 4.5,
+    depthM: 4,
+  },
+  {
+    key: "room2",
+    label: "방 사진 2",
+    src: room2Image,
+    fileName: "room2.png",
+    mimeType: "image/png",
+    widthM: 4,
+    depthM: 3,
+  },
+  {
+    key: "room3",
+    label: "방 사진 3",
+    src: room3Image,
+    fileName: "room3.jpg",
+    mimeType: "image/jpeg",
+    widthM: 4,
+    depthM: 3,
+  },
+];
+
+const LOADING_TOTAL_SECONDS = 60;
+const LOADING_MESSAGE_DELAY_SECONDS = 5;
 
 function looksLikeBase64Image(value) {
   if (!value || typeof value !== "string") return false;
@@ -407,13 +443,7 @@ function formatPrice(value) {
   return `${number.toLocaleString("ko-KR")}원`;
 }
 
-function buildRequestPayload({
-  roomWidthM,
-  roomDepthM,
-  theme,
-  brand,
-  selections,
-}) {
+function buildRequestPayload({ room, theme, brand, selections }) {
   const furnitureTypes = Object.entries(selections)
     .filter(([, enabled]) => enabled)
     .map(([key]) => key);
@@ -422,20 +452,9 @@ function buildRequestPayload({
     throw new Error(T.selectFurniture);
   }
 
-  const width = Number(roomWidthM);
-  const depth = Number(roomDepthM);
-
-  if (!Number.isFinite(width) || width <= 0) {
-    throw new Error(T.invalidWidth);
-  }
-
-  if (!Number.isFinite(depth) || depth <= 0) {
-    throw new Error(T.invalidDepth);
-  }
-
   return {
-    room_width_m: width,
-    room_depth_m: depth,
+    room_width_m: room.widthM,
+    room_depth_m: room.depthM,
     theme,
     brand,
     furniture_types: furnitureTypes,
@@ -445,9 +464,7 @@ function buildRequestPayload({
 export default function App() {
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [isSplashReady, setIsSplashReady] = useState(false);
-  const [roomImage, setRoomImage] = useState(null);
-  const [roomWidthM, setRoomWidthM] = useState("");
-  const [roomDepthM, setRoomDepthM] = useState("");
+  const [selectedRoomKey, setSelectedRoomKey] = useState(ROOM_OPTIONS[0].key);
   const [theme, setTheme] = useState("white");
   const [brand, setBrand] = useState("hanssem");
   const [selections, setSelections] = useState(INITIAL_SELECTIONS);
@@ -460,6 +477,9 @@ export default function App() {
   const [isRoomViewOpen, setIsRoomViewOpen] = useState(false);
   const [isResultExpanded, setIsResultExpanded] = useState(false);
   const [loadingStepIndex, setLoadingStepIndex] = useState(0);
+  const [loadingSecondsRemaining, setLoadingSecondsRemaining] = useState(
+    LOADING_TOTAL_SECONDS,
+  );
   const [isTtsLoading, setIsTtsLoading] = useState(false);
   const [isTtsPlaying, setIsTtsPlaying] = useState(false);
   const previewPanelRef = useRef(null);
@@ -494,16 +514,13 @@ export default function App() {
     };
   }, [isSplashReady]);
 
-  const previewUrl = useMemo(() => {
-    if (!roomImage) return "";
-    return URL.createObjectURL(roomImage);
-  }, [roomImage]);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
+  const selectedRoom = useMemo(
+    () =>
+      ROOM_OPTIONS.find((room) => room.key === selectedRoomKey) ||
+      ROOM_OPTIONS[0],
+    [selectedRoomKey],
+  );
+  const previewUrl = selectedRoom.src;
   useEffect(() => {
     return () => {
       if (ttsAbortRef.current) {
@@ -545,14 +562,23 @@ export default function App() {
   useEffect(() => {
     if (!isSubmitting) {
       setLoadingStepIndex(0);
+      setLoadingSecondsRemaining(LOADING_TOTAL_SECONDS);
       return undefined;
     }
 
     const timer = window.setInterval(() => {
-      setLoadingStepIndex((prev) =>
-        Math.min(prev + 1, LOADING_MESSAGES.length - 1),
-      );
-    }, 1800);
+      setLoadingSecondsRemaining((prev) => {
+        const next = Math.max(prev - 1, 0);
+        const elapsedSeconds = LOADING_TOTAL_SECONDS - next;
+        setLoadingStepIndex(
+          Math.min(
+            Math.floor(elapsedSeconds / LOADING_MESSAGE_DELAY_SECONDS),
+            LOADING_MESSAGES.length - 1,
+          ),
+        );
+        return next;
+      });
+    }, 1000);
 
     return () => window.clearInterval(timer);
   }, [isSubmitting]);
@@ -561,6 +587,20 @@ export default function App() {
     Object.values(selections).filter(Boolean).length;
   const loadingMessage =
     LOADING_MESSAGES[Math.min(loadingStepIndex, LOADING_MESSAGES.length - 1)];
+
+  async function getSelectedRoomFile() {
+    const response = await fetch(selectedRoom.src);
+
+    if (!response.ok) {
+      throw new Error(`방 사진을 불러오지 못했습니다: ${response.status}`);
+    }
+
+    const blob = await response.blob();
+
+    return new File([blob], selectedRoom.fileName, {
+      type: blob.type || selectedRoom.mimeType,
+    });
+  }
 
   async function handleSpeakReason(overrideText) {
     const sourceText =
@@ -779,17 +819,12 @@ export default function App() {
     setIsRoomViewOpen(false);
     setIsResultExpanded(false);
 
-    if (!roomImage) {
-      setStatus({ message: T.uploadRoom, type: "error" });
-      return;
-    }
-
     let requestJson;
+    let roomImageFile;
 
     try {
       requestJson = buildRequestPayload({
-        roomWidthM,
-        roomDepthM,
+        room: selectedRoom,
         theme,
         brand,
         selections,
@@ -799,8 +834,15 @@ export default function App() {
       return;
     }
 
+    try {
+      roomImageFile = await getSelectedRoomFile();
+    } catch (error) {
+      setStatus({ message: error.message || T.uploadRoom, type: "error" });
+      return;
+    }
+
     const formData = new FormData();
-    formData.append("image", roomImage);
+    formData.append("image", roomImageFile);
     formData.append("room_w", String(requestJson.room_width_m));
     formData.append("room_d", String(requestJson.room_depth_m));
     formData.append("theme", requestJson.theme);
@@ -809,6 +851,7 @@ export default function App() {
 
     setIsSubmitting(true);
     setLoadingStepIndex(0);
+    setLoadingSecondsRemaining(LOADING_TOTAL_SECONDS);
     setStatus({ message: T.processing, type: "" });
 
     window.setTimeout(() => {
@@ -883,59 +926,42 @@ export default function App() {
 
           <div className="field">
             <span>{T.roomPhoto}</span>
-            <input
-              id="room-image-upload"
-              className="file-input"
-              type="file"
-              accept="image/*"
-              required
-              onChange={(event) => {
-                handleStopSpeak(false);
-                setRoomImage(event.target.files?.[0] || null);
-                setResultImageUrl("");
-                setResultReason("");
-                setResultFurnitures([]);
-                setResultScene(null);
-                setIsRoomViewOpen(false);
-                setIsResultExpanded(false);
-              }}
-            />
-            <label className="upload-button" htmlFor="room-image-upload">
-              <span className="upload-icon">+</span>
-              <span>
-                {roomImage
-                  ? roomImage.name
-                  : "\ube48\ubc29 \uc0ac\uc9c4 \uc5c5\ub85c\ub4dc"}
-              </span>
-            </label>
+            <div className="room-choice-list">
+              {ROOM_OPTIONS.map((room) => (
+                <label className="room-choice" key={room.key}>
+                  <input
+                    type="radio"
+                    name="room-image"
+                    value={room.key}
+                    checked={selectedRoomKey === room.key}
+                    onChange={() => {
+                      handleStopSpeak(false);
+                      setSelectedRoomKey(room.key);
+                      setResultImageUrl("");
+                      setResultReason("");
+                      setResultFurnitures([]);
+                      setResultScene(null);
+                      setIsRoomViewOpen(false);
+                      setIsResultExpanded(false);
+                    }}
+                  />
+                  <img src={room.src} alt="" />
+                  <span>{room.label}</span>
+                </label>
+              ))}
+            </div>
           </div>
 
           <div className="grid-2">
-            <label className="field">
+            <div className="field fixed-room-size">
               <span>{T.roomWidth}</span>
-              <input
-                type="number"
-                min="0.1"
-                step="0.01"
-                placeholder="3.6"
-                value={roomWidthM}
-                onChange={(event) => setRoomWidthM(event.target.value)}
-                required
-              />
-            </label>
+              <strong>{selectedRoom.widthM}m</strong>
+            </div>
 
-            <label className="field">
+            <div className="field fixed-room-size">
               <span>{T.roomDepth}</span>
-              <input
-                type="number"
-                min="0.1"
-                step="0.01"
-                placeholder="4.2"
-                value={roomDepthM}
-                onChange={(event) => setRoomDepthM(event.target.value)}
-                required
-              />
-            </label>
+              <strong>{selectedRoom.depthM}m</strong>
+            </div>
           </div>
 
           <div className="grid-2 option-grid custom">
@@ -1127,7 +1153,9 @@ export default function App() {
                 >
                   <div className="loading-spinner" aria-hidden="true" />
                   <strong>합성 준비 중</strong>
-                  <p>{loadingMessage}</p>
+                  <p>
+                    {loadingMessage} ({loadingSecondsRemaining})
+                  </p>
                 </div>
               ) : null}
               <span>{T.resultEmpty}</span>
@@ -1219,7 +1247,7 @@ export default function App() {
               setIsResultExpanded(false);
             }}
           >
-            ×x
+            ×
           </button>
           <img
             src={resultImageUrl}
